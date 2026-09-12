@@ -20,7 +20,7 @@ include(FetchContent)
 FetchContent_Declare(
         supernovas
         GIT_REPOSITORY https://github.com/Smithsonian/SuperNOVAS.git
-        GIT_TAG        v1.6.0
+        GIT_TAG        v1.7.2
         EXCLUDE_FROM_ALL
 )
 FetchContent_MakeAvailable(supernovas)

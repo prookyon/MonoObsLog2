@@ -7,6 +7,9 @@
   }, {
     "name" : "openxlsx",
     "version>=" : "2025-07-14"
+  }, {
+    "name" : "curl",
+    "version>=" : "8.20.0#1"
   } ],
   "builtin-baseline" : "61a1513d1523eabae8ebbd11836241719004d60e"
 }
