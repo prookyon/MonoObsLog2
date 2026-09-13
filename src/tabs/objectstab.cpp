@@ -70,10 +70,16 @@ void ObjectsTab::initialize()
     grid->showAxis( QwtPolar::AxisRight, false );
     grid->showAxis( QwtPolar::AxisTop, false );
     grid->showAxis( QwtPolar::AxisBottom, true );
+    grid->setGridAttribute(QwtPolarGrid::AutoScaling, false);
+    grid->showMinorGrid(QwtPolar::Radius, false);
     grid->attach(ui->polarPlot);
 
     // Set azimuth origin to North (top) and direction clockwise
-    ui->polarPlot->setAzimuthOrigin(90.0*M_PI/180.0);
+    if (m_settingsManager->latitude() > 0.0) {
+        ui->polarPlot->setAzimuthOrigin(90.0*M_PI/180.0);
+    } else {
+        ui->polarPlot->setAzimuthOrigin(-90.0*M_PI/180.0);
+    }
     ui->polarPlot->setScaleMaxMinor(QwtPolar::Azimuth, 0);
     ui->polarPlot->setScaleMaxMinor(QwtPolar::Radius, 0);
 
