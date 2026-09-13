@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>SkyStatsTab</class>
+ <widget class="QWidget" name="SkyStatsTab">
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="QLabel" name="descriptionLabel">
+     <property name="text"><string>Cumulative exposure (hours) by object coordinates. Each cell covers 2h RA × 15° Dec.</string></property>
+     <property name="wordWrap"><bool>true</bool></property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="raLabel">
+     <property name="text"><string>← Right ascension (hours)</string></property>
+     <property name="alignment"><set>Qt::AlignCenter</set></property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="gridLayout">
+     <item>
+      <widget class="QLabel" name="decLabel">
+       <property name="text"><string>Dec
+(degrees)</string></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QTableWidget" name="skyStatsTable">
+       <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+       <property name="selectionMode"><enum>QAbstractItemView::NoSelection</enum></property>
+       <property name="focusPolicy"><enum>Qt::NoFocus</enum></property>
+       <property name="sortingEnabled"><bool>false</bool></property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="legendLayout">
+     <item>
+      <widget class="QLabel" name="minimumLabel">
+       <property name="text"><string>0 h</string></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="gradientLabel">
+       <property name="minimumSize"><size><width>120</width><height>20</height></size></property>
+       <property name="maximumSize"><size><width>16777215</width><height>20</height></size></property>
+       <property name="scaledContents"><bool>true</bool></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="maximumLabel">
+       <property name="text"><string>0 h (maximum)</string></property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QLabel" name="statusLabel">
+     <property name="text"><string/></property>
+     <property name="wordWrap"><bool>true</bool></property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

@@ -22,6 +22,7 @@ class TelescopesTab;
 class ObservationsTab;
 class ObjectStatsTab;
 class MonthlyStatsTab;
+class SkyStatsTab;
 class SettingsTab;
 class AboutTab;
 
@@ -52,6 +53,7 @@ private:
     std::unique_ptr<ObservationsTab> m_observationsTab;
     std::unique_ptr<ObjectStatsTab> m_objectStatsTab;
     std::unique_ptr<MonthlyStatsTab> m_monthlyStatsTab;
+    std::unique_ptr<SkyStatsTab> m_skyStatsTab;
     std::unique_ptr<SettingsTab> m_settingsTab;
     std::unique_ptr<AboutTab> m_aboutTab;
 };

@@ -58,6 +58,7 @@ set(PROJECT_SOURCES
     src/tabs/observationstab.cpp
     src/tabs/objectstatstab.cpp
     src/tabs/monthlystatstab.cpp
+    src/tabs/skystatstab.cpp
     src/tabs/settingstab.cpp
     src/tabs/abouttab.cpp
     src/astrocalc.cpp
@@ -85,6 +86,7 @@ set(PROJECT_HEADERS
     include/tabs/observationstab.h
     include/tabs/objectstatstab.h
     include/tabs/monthlystatstab.h
+    include/tabs/skystatstab.h
     include/tabs/settingstab.h
     include/tabs/abouttab.h
     include/numerictablewidgetitem.h
@@ -103,6 +105,7 @@ set(PROJECT_UI
     uifiles/observations_tab.ui
     uifiles/objectstats_tab.ui
     uifiles/monthlystats_tab.ui
+    uifiles/skystats_tab.ui
     uifiles/settings_tab.ui
     uifiles/about_tab.ui
 )

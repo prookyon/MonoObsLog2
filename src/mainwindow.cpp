@@ -11,6 +11,7 @@
 #include "tabs/observationstab.h"
 #include "tabs/objectstatstab.h"
 #include "tabs/monthlystatstab.h"
+#include "tabs/skystatstab.h"
 #include "tabs/settingstab.h"
 #include "tabs/abouttab.h"
 #include <QMessageBox>
@@ -118,6 +119,11 @@ void MainWindow::initializeTabs()
     monthlyStatsLayout->setContentsMargins(0, 0, 0, 0);
     ui->tabWidget->addTab(monthlyStatsTabWidget, "Monthly Stats");
 
+    auto *skyStatsTabWidget = new QWidget();
+    auto *skyStatsLayout = new QVBoxLayout(skyStatsTabWidget);
+    skyStatsLayout->setContentsMargins(0, 0, 0, 0);
+    ui->tabWidget->addTab(skyStatsTabWidget, "Sky Stats");
+
     auto *settingsTabWidget = new QWidget();
     // ReSharper disable once CppDFAMemoryLeak
     auto *settingsLayout = new QVBoxLayout(settingsTabWidget);
@@ -160,6 +166,9 @@ void MainWindow::initializeTabs()
     m_monthlyStatsTab = std::make_unique<MonthlyStatsTab>(m_dbManager.get(), monthlyStatsTabWidget);
     monthlyStatsLayout->addWidget(m_monthlyStatsTab.get());
 
+    m_skyStatsTab = std::make_unique<SkyStatsTab>(m_dbManager.get(), m_settingsManager.get(), skyStatsTabWidget);
+    skyStatsLayout->addWidget(m_skyStatsTab.get());
+
     m_settingsTab = std::make_unique<SettingsTab>(m_dbManager.get(), m_settingsManager.get(), settingsTabWidget);
     settingsLayout->addWidget(m_settingsTab.get());
 
@@ -176,6 +185,7 @@ void MainWindow::initializeTabs()
     m_observationsTab->initialize();
     m_objectStatsTab->initialize();
     m_monthlyStatsTab->initialize();
+    m_skyStatsTab->initialize();
     m_settingsTab->initialize();
     m_aboutTab->initialize();
 }
@@ -213,5 +223,10 @@ void MainWindow::setupConnections()
         else if (index == 8 && m_monthlyStatsTab)
         {
             m_monthlyStatsTab->refreshData();
+        }
+        // Refresh Sky Stats tab when it's activated (index 9)
+        else if (index == 9 && m_skyStatsTab)
+        {
+            m_skyStatsTab->refreshData();
         } });
 }
