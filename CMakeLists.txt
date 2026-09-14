@@ -87,6 +87,7 @@ set(PROJECT_HEADERS
     include/tabs/objectstatstab.h
     include/tabs/monthlystatstab.h
     include/tabs/skystatstab.h
+    include/skyexposurepalettes.h
     include/tabs/settingstab.h
     include/tabs/abouttab.h
     include/numerictablewidgetitem.h

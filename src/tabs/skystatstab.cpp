@@ -2,6 +2,7 @@
 #include "ui_skystats_tab.h"
 #include "db/databasemanager.h"
 #include "settingsmanager.h"
+#include "skyexposurepalettes.h"
 
 #include <QColor>
 #include <QHeaderView>
@@ -20,21 +21,7 @@ namespace
 
     QColor exposureColor(double fraction)
     {
-        // Interpolate the same color stops for both the cells and the legend.
-        const std::array<QColor, 5> stops = {
-            QColor(0, 0, 80), QColor(0, 100, 255), QColor(0, 220, 180),
-            QColor(255, 230, 0), QColor(255, 0, 0)
-        };
-        const double position = std::clamp(fraction, 0.0, 1.0) * (stops.size() - 1);
-        const int index = std::min(static_cast<int>(position), static_cast<int>(stops.size()) - 2);
-        const double weight = position - index;
-        const auto blend = [weight](int first, int second)
-        {
-            return static_cast<int>(std::lround(first + weight * (second - first)));
-        };
-        return {blend(stops[index].red(), stops[index + 1].red()),
-                blend(stops[index].green(), stops[index + 1].green()),
-                blend(stops[index].blue(), stops[index + 1].blue())};
+        return SkyExposurePalettes::color(fraction);
     }
 
     QString signedDegrees(int degrees)
