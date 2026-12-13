@@ -19,6 +19,8 @@ SettingsTab::~SettingsTab()
 
 void SettingsTab::initialize()
 {
+    ui->simbadServerComboBox->addItems(SettingsManager::SimbadServers);
+
     // Connect Save button
     connect(ui->saveButton, &QPushButton::clicked, this, &SettingsTab::onSaveButtonClicked);
 
@@ -71,6 +73,7 @@ void SettingsTab::loadSettingsToUI()
                 qApp->styleHints()->setColorScheme(colorScheme); });
 
     ui->sessionsFolderEdit->setText(m_settingsManager->sessionsFolderTemplate());
+    ui->simbadServerComboBox->setCurrentText(m_settingsManager->simbadServer());
 }
 
 void SettingsTab::onSaveButtonClicked()
@@ -89,6 +92,7 @@ void SettingsTab::onSaveButtonClicked()
     const QString style = ui->styleComboBox->currentText();
     const auto colorScheme = ui->colorSchemeComboBox->currentData().value<Qt::ColorScheme>();
     const QString sessionsFolderTemplate = ui->sessionsFolderEdit->text();
+    const QString simbadServer = ui->simbadServerComboBox->currentText();
 
     // Update settings manager
     m_settingsManager->setMoonIlluminationWarningPercent(moonIllumination);
@@ -98,6 +102,7 @@ void SettingsTab::onSaveButtonClicked()
     m_settingsManager->setStyle(style);
     m_settingsManager->setColorScheme(colorScheme);
     m_settingsManager->setSessionsFolderTemplate(sessionsFolderTemplate);
+    m_settingsManager->setSimbadServer(simbadServer);
 
     // Save to file
     if (!m_settingsManager->saveSettings())

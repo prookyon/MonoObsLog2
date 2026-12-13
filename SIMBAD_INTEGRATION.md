@@ -11,12 +11,21 @@ The [`SimbadQuery`](include/simbadquery.h:1) class provides an interface to quer
 - **Error handling** - Comprehensive error reporting for network and parsing issues
 - **Object name resolution** - Supports common astronomical object naming conventions (e.g., "M31", "NGC 1234", "Betelgeuse")
 
+## Choosing a server
+
+Open **Settings → Misc → SIMBAD server**, choose a server and click **Save Settings**. The next coordinate lookup uses that server.
+
+- Strasbourg (default) — `https://simbad.u-strasbg.fr/simbad/`
+- Harvard — `https://simbad.cfa.harvard.edu/simbad/`
+- IDIA — `https://simbad.idia.ac.za/simbad/`
+
 ## Usage Example
 
 ### Basic Usage
 
 ```cpp
 #include "simbadquery.h"
+#include "settingsmanager.h"
 
 // Create query object
 SimbadQuery *query = new SimbadQuery(this);
@@ -35,22 +44,23 @@ connect(query, &SimbadQuery::errorOccurred,
     });
 
 // Query an object
-query->queryObject("M31");  // Andromeda Galaxy
+query->queryObject("M31", m_settingsManager->simbadServer());  // Andromeda Galaxy
 ```
 
 ## API Reference
 
 ### Methods
 
-#### `void queryObject(const QString &objectName)`
+#### `void queryObject(const QString &objectName, const QString &serverUrl)`
 Initiates an asynchronous query to SIMBAD for the specified object.
 
 **Parameters:**
 - `objectName` - Name of the astronomical object (e.g., "M31", "NGC 1234", "Betelgeuse")
+- `serverUrl` - Selected SIMBAD base URL ending in `/simbad/`
 
 **Example:**
 ```cpp
-query->queryObject("M42");  // Orion Nebula
+query->queryObject("M42", m_settingsManager->simbadServer());  // Orion Nebula
 ```
 
 #### `void cancelQuery()`
@@ -117,7 +127,7 @@ The class reports errors through the `errorOccurred` signal. Common errors inclu
 ## Network Requirements
 
 - **Internet connection required** for querying SIMBAD
-- **Firewall**: Ensure outbound HTTPS connections to `simbad.u-strasbg.fr` are allowed
+- Allow outbound HTTPS connections to the selected server
 - **Rate limiting**: SIMBAD may rate-limit excessive queries
 
 
@@ -133,7 +143,7 @@ The class parses SIMBAD's VOTable XML format response:
 ### Network Protocol
 
 - **Service**: SIMBAD sim-id service
-- **URL**: `https://simbad.u-strasbg.fr/simbad/sim-id`
+- The request URL appends `sim-id` to the selected base URL.
 - **Method**: GET
 - **Format**: VOTable (Virtual Observatory Table format)
 - **User Agent**: MonoObsLog/1.0

@@ -19,7 +19,7 @@
  * connect(query, &SimbadQuery::errorOccurred, [](const QString &error) {
  *     qDebug() << "Error:" << error;
  * });
- * query->queryObject("M31");
+ * query->queryObject("M31", m_settingsManager->simbadServer());
  * @endcode
  */
 class SimbadQuery final : public QObject
@@ -41,11 +41,12 @@ public:
     /**
      * @brief Query SIMBAD database for object coordinates
      * @param objectName Name of the astronomical object (e.g., "M31", "NGC 1234", "Betelgeuse")
+     * @param serverUrl SIMBAD base URL ending in /simbad/
      *
      * This method initiates an asynchronous query to SIMBAD. Results will be
      * delivered via the coordinatesReceived signal or errorOccurred signal.
      */
-    void queryObject(const QString &objectName);
+    void queryObject(const QString &objectName, const QString &serverUrl);
 
     /**
      * @brief Cancel any pending query

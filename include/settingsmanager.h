@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QStringList>
 
 class SettingsManager : public QObject
 {
@@ -14,6 +15,8 @@ public:
 
     bool initialize();
 
+    static const QStringList SimbadServers;
+
     // Getters
     [[nodiscard]] int moonIlluminationWarningPercent() const;
     [[nodiscard]] int moonAngularSeparationWarningDeg() const;
@@ -23,6 +26,7 @@ public:
     [[nodiscard]] QString style() const;
     [[nodiscard]] Qt::ColorScheme colorScheme() const;
     [[nodiscard]] QString sessionsFolderTemplate() const;
+    [[nodiscard]] QString simbadServer() const;
 
     // Setters
     void setMoonIlluminationWarningPercent(int value);
@@ -33,6 +37,7 @@ public:
     void setStyle(const QString &value);
     void setColorScheme(Qt::ColorScheme value);
     void setSessionsFolderTemplate(const QString &value);
+    void setSimbadServer(const QString &value);
 
     // Save settings to file
     bool saveSettings();
@@ -58,6 +63,7 @@ private:
     QString m_style;
     Qt::ColorScheme m_colorScheme;
     QString m_sessionsFolderTemplate;
+    QString m_simbadServer;
 
     bool m_initialized;
 };

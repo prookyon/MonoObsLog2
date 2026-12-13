@@ -14,7 +14,7 @@ SimbadQuery::~SimbadQuery()
     cancelQuery();
 }
 
-void SimbadQuery::queryObject(const QString &objectName)
+void SimbadQuery::queryObject(const QString &objectName, const QString &serverUrl)
 {
     if (objectName.isEmpty())
     {
@@ -30,7 +30,7 @@ void SimbadQuery::queryObject(const QString &objectName)
 
     // Build SIMBAD query URL
     // Using SIMBAD's sim-id service which returns VOTable format
-    QUrl url("https://simbad.u-strasbg.fr/simbad/sim-id");
+    QUrl url(serverUrl + "sim-id");
     QUrlQuery query;
     query.addQueryItem("output.format", "votable");
     query.addQueryItem("Ident", objectName);

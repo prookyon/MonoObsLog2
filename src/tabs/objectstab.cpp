@@ -286,7 +286,7 @@ bool ObjectsTab::showObjectDialog(const QString &title, QString &name, QString &
             safeButtonPtr->setEnabled(false);
             safeButtonPtr->setText("Querying SIMBAD...");
         }
-        m_simbadQuery->queryObject(objectName); });
+        m_simbadQuery->queryObject(objectName, m_settingsManager->simbadServer()); });
 
     // Buttons
     auto *buttonBox = new QDialogButtonBox(

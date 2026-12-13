@@ -4,6 +4,12 @@
 #include <QDebug>
 #include <QStandardPaths>
 
+const QStringList SettingsManager::SimbadServers = {
+    "https://simbad.u-strasbg.fr/simbad/",
+    "https://simbad.cfa.harvard.edu/simbad/",
+    "https://simbad.idia.ac.za/simbad/"
+};
+
 SettingsManager::SettingsManager(QObject *parent)
     : QObject(parent),
       m_moonIlluminationWarningPercent(75),
@@ -14,6 +20,7 @@ SettingsManager::SettingsManager(QObject *parent)
       m_style(""),
       m_colorScheme(Qt::ColorScheme::Unknown),
       m_sessionsFolderTemplate(""),
+      m_simbadServer(SimbadServers.first()),
       m_initialized(false)
 {
 }
@@ -85,6 +92,7 @@ bool SettingsManager::createDefaultSettings()
     m_style = "";                             // use Qt default at first
     m_colorScheme = Qt::ColorScheme::Unknown; // use Qt default at first
     m_sessionsFolderTemplate = "";
+    m_simbadServer = SimbadServers.first();
     // Note: m_databasePath has no default - must be set by user
 
     // Create JSON object with default values
@@ -96,6 +104,7 @@ bool SettingsManager::createDefaultSettings()
     jsonObj["style"] = m_style;
     jsonObj["color_scheme"] = static_cast<int>(m_colorScheme);
     jsonObj["sessions_folder_template"] = m_sessionsFolderTemplate;
+    jsonObj["simbad_server"] = m_simbadServer;
     // Do not add database_path to default settings
 
     // Write to file
@@ -152,6 +161,7 @@ bool SettingsManager::loadSettings()
     m_style = jsonObj.value("style").toString("");
     m_colorScheme = static_cast<Qt::ColorScheme>(jsonObj.value("color_scheme").toInt(static_cast<int>(Qt::ColorScheme::Unknown)));
     m_sessionsFolderTemplate = jsonObj.value("sessions_folder_template").toString("");
+    setSimbadServer(jsonObj.value("simbad_server").toString());
 
     return true;
 }
@@ -167,6 +177,7 @@ bool SettingsManager::saveSettings()
     jsonObj["style"] = m_style;
     jsonObj["color_scheme"] = static_cast<int>(m_colorScheme);
     jsonObj["sessions_folder_template"] = m_sessionsFolderTemplate;
+    jsonObj["simbad_server"] = m_simbadServer;
 
     const QJsonDocument doc(jsonObj);
     QFile file(getSettingsFilePath());
@@ -231,6 +242,11 @@ QString SettingsManager::sessionsFolderTemplate() const {
     return m_sessionsFolderTemplate;
 }
 
+QString SettingsManager::simbadServer() const
+{
+    return m_simbadServer;
+}
+
 // Setters
 void SettingsManager::setMoonIlluminationWarningPercent(const int value)
 {
@@ -292,4 +308,9 @@ void SettingsManager::setSessionsFolderTemplate(const QString &value) {
     if (m_sessionsFolderTemplate != value) {
         m_sessionsFolderTemplate = value;
     }
+}
+
+void SettingsManager::setSimbadServer(const QString &value)
+{
+    m_simbadServer = SimbadServers.contains(value) ? value : SimbadServers.first();
 }
