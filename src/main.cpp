@@ -14,7 +14,7 @@ int main(int argc, char *argv[])
 
     // Set application information
     QApplication::setApplicationName("MonoObsLog");
-    QApplication::setApplicationVersion("1.2.0");
+    QApplication::setApplicationVersion(QStringLiteral(APP_VERSION));
     QApplication::setOrganizationName("Prookyon");
     QApplication::setWindowIcon(QIcon(":/images/icon.ico"));
 

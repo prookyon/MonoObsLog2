@@ -4,7 +4,7 @@ if (POLICY CMP0207)
     cmake_policy(SET CMP0207 NEW)
 endif ()
 
-project(MonoObsLog VERSION 1.1.0 LANGUAGES CXX)
+project(MonoObsLog VERSION 1.2.0 LANGUAGES CXX)
 
 set(PROJECT_DEFAULT_INSTALL_PREFIX "${CMAKE_CURRENT_SOURCE_DIR}/deploy")
 if (CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT
@@ -122,6 +122,10 @@ qt_add_executable(${PROJECT_NAME}
     ${app_icon_resource_windows}
 )
 
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+APP_VERSION="${PROJECT_VERSION}"
+)
+
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23)
 
 set_target_properties(${PROJECT_NAME} PROPERTIES
@@ -148,7 +152,9 @@ target_link_libraries(${PROJECT_NAME}
 
 if (WIN32)
     # Set Windows subsystem to Windows (not console)
-    set_target_properties(${PROJECT_NAME} PROPERTIES WIN32_EXECUTABLE TRUE)
+    set_target_properties(${PROJECT_NAME} PROPERTIES
+            WIN32_EXECUTABLE TRUE
+            QT_WINDOWS_APP_PROJECT_IDENTIFIER "prookyon.MonoObsLog")
 
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
