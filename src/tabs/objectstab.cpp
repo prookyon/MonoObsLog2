@@ -134,13 +134,13 @@ void ObjectsTab::populateTable()
 
         // RA column
         QString raText = obj.ra.isNull() ? "" : QString::number(obj.ra.toDouble(), 'f', 6);
-        auto raItem = new NumericTableWidgetItem(raText);
+        auto raItem = new NumericTableWidgetItem(raText, NumericTableWidgetItem::NumberType::CoordinateRA);
         raItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
         ui->objectsTable->setItem(row, 1, raItem);
 
         // Dec column
         QString decText = obj.dec.isNull() ? "" : QString::number(obj.dec.toDouble(), 'f', 6);
-        auto decItem = new NumericTableWidgetItem(decText);
+        auto decItem = new NumericTableWidgetItem(decText, NumericTableWidgetItem::NumberType::CoordinateDEC);
         decItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
         ui->objectsTable->setItem(row, 2, decItem);
 

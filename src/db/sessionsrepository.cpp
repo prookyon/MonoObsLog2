@@ -22,7 +22,7 @@ std::expected<QVector<SessionData>, ER> SessionsRepository::getAllSessions() con
             s.moon_ra,
             s.moon_dec,
             s.comments,
-            COALESCE(SUM(o.total_exposure) / 3600.0, 0) as exposure_total_hours
+            COALESCE(SUM(o.total_exposure), 0) as exposure_total_seconds
         FROM sessions s
         LEFT JOIN observations o ON s.id = o.session_id
         GROUP BY s.id, s.name, s.start_date, s.moon_illumination, s.moon_ra, s.moon_dec, s.comments
@@ -46,7 +46,7 @@ std::expected<QVector<SessionData>, ER> SessionsRepository::getAllSessions() con
         session.moonRa = query.value(4);
         session.moonDec = query.value(5);
         session.comments = query.value(6).toString();
-        session.exposureTotal = query.value(7);
+        session.exposureTotalSeconds = query.value(7).toInt();
         sessions.append(session);
     }
 

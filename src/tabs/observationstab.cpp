@@ -297,13 +297,15 @@ void ObservationsTab::populateTable()
         imageCountItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
         ui->observationsTable->setItem(row, 6, imageCountItem);
 
-        // Exposure Length
-        const auto exposureLengthItem = new NumericTableWidgetItem(QString::number(obs.exposureLength));
+        // Exposure Length (intentionally not defined as Duration since it needs more precision)
+        const auto exposureLengthItem = new NumericTableWidgetItem(
+            QString::number(obs.exposureLength), NumericTableWidgetItem::NumberType::Number);
         exposureLengthItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
         ui->observationsTable->setItem(row, 7, exposureLengthItem);
 
         // Total Exposure
-        const auto totalExposureItem = new NumericTableWidgetItem(QString::number(obs.totalExposure));
+        const auto totalExposureItem = new NumericTableWidgetItem(
+            QString::number(obs.totalExposure), NumericTableWidgetItem::NumberType::Duration);
         totalExposureItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
         ui->observationsTable->setItem(row, 8, totalExposureItem);
 

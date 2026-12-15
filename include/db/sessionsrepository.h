@@ -17,7 +17,7 @@ struct SessionData
     QVariant moonRa;           // Can be null
     QVariant moonDec;          // Can be null
     QString comments;
-    QVariant exposureTotal; // Can be null (in hours)
+    int exposureTotalSeconds = 0;
 };
 
 class SessionsRepository : public QObject

@@ -167,13 +167,13 @@ void ObjectStatsTab::refreshData()
 
             // Format exposure time in seconds
             QString exposureText = exposure > 0 ? QString::number(exposure) : "";
-            const auto item = new NumericTableWidgetItem(exposureText);
+            const auto item = new NumericTableWidgetItem(exposureText, NumericTableWidgetItem::NumberType::Duration);
             item->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
             ui->objectStatsTable->setItem(row, col + 1, item);
         }
 
         // Last column: Row total
-        const auto totalItem = new NumericTableWidgetItem(QString::number(rowTotal));
+        const auto totalItem = new NumericTableWidgetItem(QString::number(rowTotal), NumericTableWidgetItem::NumberType::Duration);
         totalItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
         QFont boldFont = totalItem->font();
         boldFont.setBold(true);

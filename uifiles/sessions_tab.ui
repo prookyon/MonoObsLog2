@@ -104,7 +104,7 @@
      </column>
      <column>
       <property name="text">
-       <string>Exposure Total (h)</string>
+       <string>Exposure Total</string>
       </property>
      </column>
      <column>

@@ -51,7 +51,7 @@ void SessionsTab::initialize()
     ui->sessionsTable->setColumnWidth(0, 150); // Session Name
     ui->sessionsTable->setColumnWidth(1, 120); // Start Date
     ui->sessionsTable->setColumnWidth(2, 150); // Moon Illumination
-    ui->sessionsTable->setColumnWidth(3, 150); // Exposure Total (h)
+    ui->sessionsTable->setColumnWidth(3, 150); // Exposure Total
     ui->sessionsTable->setColumnWidth(4, 200); // Comments
 
     // Initialize the tab UI and data
@@ -113,9 +113,8 @@ void SessionsTab::populateTable()
 
         ui->sessionsTable->setItem(row, 2, moonIllumItem);
 
-        // Exposure Total (h) column
-        QString exposureText = session.exposureTotal.isNull() ? "0" : QString::number(session.exposureTotal.toDouble(), 'f', 1);
-        const auto exposureItem = new NumericTableWidgetItem(exposureText);
+        const auto exposureItem = new NumericTableWidgetItem(
+            QString::number(session.exposureTotalSeconds), NumericTableWidgetItem::NumberType::Duration);
         exposureItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
         ui->sessionsTable->setItem(row, 3, exposureItem);
 
