@@ -62,6 +62,7 @@ set(PROJECT_SOURCES
     src/tabs/settingstab.cpp
     src/tabs/abouttab.cpp
     src/astrocalc.cpp
+    src/unitconversions.cpp
 )
 
 set(PROJECT_HEADERS
@@ -92,6 +93,7 @@ set(PROJECT_HEADERS
     include/tabs/abouttab.h
     include/numerictablewidgetitem.h
     include/astrocalc.h
+    include/unitconversions.h
     include/ER.h
 )
 
