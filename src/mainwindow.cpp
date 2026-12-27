@@ -12,9 +12,15 @@
 #include "tabs/objectstatstab.h"
 #include "tabs/monthlystatstab.h"
 #include "tabs/skystatstab.h"
+#include "tabs/websitetab.h"
 #include "tabs/settingstab.h"
 #include "tabs/abouttab.h"
+#include <QCloseEvent>
+#include <QCoreApplication>
 #include <QMessageBox>
+#include <QProgressDialog>
+#include <QPushButton>
+#include <QTimer>
 #include <QVBoxLayout>
 
 MainWindow::MainWindow(const QString &dbPath, QWidget *parent)
@@ -51,6 +57,169 @@ MainWindow::MainWindow(const QString &dbPath, QWidget *parent)
 MainWindow::~MainWindow()
 {
     delete ui;
+}
+
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+    if (m_allowExit)
+    {
+        event->accept();
+        return;
+    }
+
+    if (m_exitWebsiteFlowActive)
+    {
+        event->ignore();
+        return;
+    }
+
+    if (m_websiteTab && m_websiteTab->isBusy())
+    {
+        QMessageBox::information(this, "Deployment Running",
+                                 "A deployment command is still running.\n"
+                                 "Wait for it to finish or cancel it before exiting.");
+        event->ignore();
+        return;
+    }
+
+    const bool autoCreateNeeded = m_settingsManager
+                                  && m_settingsManager->websiteAutoOnExit()
+                                  && m_websiteTab
+                                  && m_websiteTab->hasDataChanges();
+    if (!autoCreateNeeded)
+    {
+        event->accept();
+        return;
+    }
+
+    event->ignore();
+    m_exitWebsiteFlowActive = true;
+    startExitWebsiteFlow();
+}
+
+void MainWindow::startExitWebsiteFlow()
+{
+    closeExitProgressDialog();
+    m_exitProgressDialog = new QProgressDialog("Creating website on exit...", QString(), 0, 0, this);
+    m_exitProgressDialog->setWindowTitle("Website Export");
+    m_exitProgressDialog->setCancelButton(nullptr);
+    m_exitProgressDialog->setWindowModality(Qt::ApplicationModal);
+    m_exitProgressDialog->setMinimumDuration(0);
+    m_exitProgressDialog->setAutoClose(false);
+    m_exitProgressDialog->setAutoReset(false);
+    m_exitProgressDialog->show();
+
+    // Let the progress dialog paint before running the synchronous export.
+    QTimer::singleShot(0, this, [this]()
+                       {
+                           if (!m_exitWebsiteFlowActive)
+                           {
+                               return;
+                           }
+
+                           QString errorMessage;
+                           if (!m_websiteTab->createWebsite(errorMessage))
+                           {
+                               closeExitProgressDialog();
+                               finishExitFlowWithFailure(
+                                   QStringLiteral("Website creation on exit failed."),
+                                   errorMessage, QString());
+                               return;
+                           }
+
+                           const QString command = (m_settingsManager && m_settingsManager->websiteAutoDeployOnExit())
+                                                       ? m_settingsManager->websiteDeployCommand().trimmed()
+                                                       : QString();
+                           if (command.isEmpty())
+                           {
+                               closeExitProgressDialog();
+                               m_exitWebsiteFlowActive = false;
+                               m_allowExit = true;
+                               QCoreApplication::quit();
+                               return;
+                           }
+
+                           if (!m_websiteTab->startDeploy(errorMessage))
+                           {
+                               closeExitProgressDialog();
+                               WebsiteDeployResult result;
+                               result.command = command;
+                               result.errorMessage = errorMessage;
+                               onExitWebsiteDeployFinished(result);
+                               return;
+                           }
+
+                           closeExitProgressDialog();
+                           m_exitProgressDialog = new QProgressDialog("Deploying website on exit...", "Cancel", 0, 0, this);
+                           m_exitProgressDialog->setWindowTitle("Deploy Website");
+                           m_exitProgressDialog->setWindowModality(Qt::ApplicationModal);
+                           m_exitProgressDialog->setMinimumDuration(0);
+                           m_exitProgressDialog->setAutoClose(false);
+                           m_exitProgressDialog->setAutoReset(false);
+                           connect(m_exitProgressDialog, &QProgressDialog::canceled, m_websiteTab.get(),
+                                   &WebsiteTab::cancelDeploy);
+                           m_exitProgressDialog->show();
+                       });
+}
+
+void MainWindow::onExitWebsiteDeployFinished(const WebsiteDeployResult &result)
+{
+    if (!m_exitWebsiteFlowActive)
+    {
+        return;
+    }
+
+    closeExitProgressDialog();
+    if (result.succeeded)
+    {
+        m_exitWebsiteFlowActive = false;
+        m_allowExit = true;
+        QCoreApplication::quit();
+        return;
+    }
+
+    finishExitFlowWithFailure(result.summary(), result.errorExcerpt(), result.details());
+}
+
+void MainWindow::finishExitFlowWithFailure(const QString &heading, const QString &excerpt, const QString &details)
+{
+    closeExitProgressDialog();
+    m_exitWebsiteFlowActive = false;
+
+    QMessageBox box(this);
+    box.setWindowTitle("Exit Website Task Failed");
+    box.setIcon(QMessageBox::Warning);
+    box.setText(heading);
+    if (!excerpt.isEmpty())
+    {
+        box.setInformativeText(excerpt);
+    }
+    if (!details.isEmpty())
+    {
+        box.setDetailedText(details);
+    }
+
+    QPushButton *exitAnywayButton = box.addButton("Exit Anyway", QMessageBox::DestructiveRole);
+    QPushButton *cancelButton = box.addButton(QMessageBox::Cancel);
+    box.setDefaultButton(cancelButton);
+    box.setEscapeButton(cancelButton);
+    box.exec();
+
+    if (box.clickedButton() == exitAnywayButton)
+    {
+        m_allowExit = true;
+        QCoreApplication::quit();
+    }
+}
+
+void MainWindow::closeExitProgressDialog()
+{
+    if (m_exitProgressDialog)
+    {
+        m_exitProgressDialog->hide();
+        m_exitProgressDialog->deleteLater();
+        m_exitProgressDialog = nullptr;
+    }
 }
 
 void MainWindow::initializeTabs()
@@ -124,6 +293,11 @@ void MainWindow::initializeTabs()
     skyStatsLayout->setContentsMargins(0, 0, 0, 0);
     ui->tabWidget->addTab(skyStatsTabWidget, "Sky Stats");
 
+    auto *websiteTabWidget = new QWidget();
+    auto *websiteLayout = new QVBoxLayout(websiteTabWidget);
+    websiteLayout->setContentsMargins(0, 0, 0, 0);
+    ui->tabWidget->addTab(websiteTabWidget, "Website");
+
     auto *settingsTabWidget = new QWidget();
     // ReSharper disable once CppDFAMemoryLeak
     auto *settingsLayout = new QVBoxLayout(settingsTabWidget);
@@ -169,6 +343,9 @@ void MainWindow::initializeTabs()
     m_skyStatsTab = std::make_unique<SkyStatsTab>(m_dbManager.get(), m_settingsManager.get(), skyStatsTabWidget);
     skyStatsLayout->addWidget(m_skyStatsTab.get());
 
+    m_websiteTab = std::make_unique<WebsiteTab>(m_dbManager.get(), m_settingsManager.get(), websiteTabWidget);
+    websiteLayout->addWidget(m_websiteTab.get());
+
     m_settingsTab = std::make_unique<SettingsTab>(m_dbManager.get(), m_settingsManager.get(), settingsTabWidget);
     settingsLayout->addWidget(m_settingsTab.get());
 
@@ -186,12 +363,15 @@ void MainWindow::initializeTabs()
     m_objectStatsTab->initialize();
     m_monthlyStatsTab->initialize();
     m_skyStatsTab->initialize();
+    m_websiteTab->initialize();
     m_settingsTab->initialize();
     m_aboutTab->initialize();
 }
 
 void MainWindow::setupConnections()
 {
+    connect(m_websiteTab.get(), &WebsiteTab::deployFinished, this, &MainWindow::onExitWebsiteDeployFinished);
+
     // Connect database signals if needed
     connect(m_dbManager.get(), &DatabaseManager::errorOccurred, this, [this](const QString &error)
             { QMessageBox::warning(this, "Database Error", error); });

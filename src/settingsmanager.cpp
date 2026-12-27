@@ -21,6 +21,10 @@ SettingsManager::SettingsManager(QObject *parent)
       m_colorScheme(Qt::ColorScheme::Unknown),
       m_sessionsFolderTemplate(""),
       m_simbadServer(SimbadServers.first()),
+      m_websiteOutputDir(""),
+      m_websiteAutoOnExit(false),
+      m_websiteDeployCommand(""),
+      m_websiteAutoDeployOnExit(false),
       m_initialized(false)
 {
 }
@@ -93,6 +97,10 @@ bool SettingsManager::createDefaultSettings()
     m_colorScheme = Qt::ColorScheme::Unknown; // use Qt default at first
     m_sessionsFolderTemplate = "";
     m_simbadServer = SimbadServers.first();
+    m_websiteOutputDir = "";
+    m_websiteAutoOnExit = false;
+    m_websiteDeployCommand = "";
+    m_websiteAutoDeployOnExit = false;
     // Note: m_databasePath has no default - must be set by user
 
     // Create JSON object with default values
@@ -105,6 +113,10 @@ bool SettingsManager::createDefaultSettings()
     jsonObj["color_scheme"] = static_cast<int>(m_colorScheme);
     jsonObj["sessions_folder_template"] = m_sessionsFolderTemplate;
     jsonObj["simbad_server"] = m_simbadServer;
+    jsonObj["website_output_dir"] = m_websiteOutputDir;
+    jsonObj["website_auto_on_exit"] = m_websiteAutoOnExit;
+    jsonObj["website_deploy_command"] = m_websiteDeployCommand;
+    jsonObj["website_auto_deploy_on_exit"] = m_websiteAutoDeployOnExit;
     // Do not add database_path to default settings
 
     // Write to file
@@ -162,6 +174,10 @@ bool SettingsManager::loadSettings()
     m_colorScheme = static_cast<Qt::ColorScheme>(jsonObj.value("color_scheme").toInt(static_cast<int>(Qt::ColorScheme::Unknown)));
     m_sessionsFolderTemplate = jsonObj.value("sessions_folder_template").toString("");
     setSimbadServer(jsonObj.value("simbad_server").toString());
+    m_websiteOutputDir = jsonObj.value("website_output_dir").toString("");
+    m_websiteAutoOnExit = jsonObj.value("website_auto_on_exit").toBool(false);
+    m_websiteDeployCommand = jsonObj.value("website_deploy_command").toString("");
+    m_websiteAutoDeployOnExit = jsonObj.value("website_auto_deploy_on_exit").toBool(false);
 
     return true;
 }
@@ -178,6 +194,10 @@ bool SettingsManager::saveSettings()
     jsonObj["color_scheme"] = static_cast<int>(m_colorScheme);
     jsonObj["sessions_folder_template"] = m_sessionsFolderTemplate;
     jsonObj["simbad_server"] = m_simbadServer;
+    jsonObj["website_output_dir"] = m_websiteOutputDir;
+    jsonObj["website_auto_on_exit"] = m_websiteAutoOnExit;
+    jsonObj["website_deploy_command"] = m_websiteDeployCommand;
+    jsonObj["website_auto_deploy_on_exit"] = m_websiteAutoDeployOnExit;
 
     const QJsonDocument doc(jsonObj);
     QFile file(getSettingsFilePath());
@@ -247,6 +267,26 @@ QString SettingsManager::simbadServer() const
     return m_simbadServer;
 }
 
+QString SettingsManager::websiteOutputDir() const
+{
+    return m_websiteOutputDir;
+}
+
+bool SettingsManager::websiteAutoOnExit() const
+{
+    return m_websiteAutoOnExit;
+}
+
+QString SettingsManager::websiteDeployCommand() const
+{
+    return m_websiteDeployCommand;
+}
+
+bool SettingsManager::websiteAutoDeployOnExit() const
+{
+    return m_websiteAutoDeployOnExit;
+}
+
 // Setters
 void SettingsManager::setMoonIlluminationWarningPercent(const int value)
 {
@@ -313,4 +353,24 @@ void SettingsManager::setSessionsFolderTemplate(const QString &value) {
 void SettingsManager::setSimbadServer(const QString &value)
 {
     m_simbadServer = SimbadServers.contains(value) ? value : SimbadServers.first();
+}
+
+void SettingsManager::setWebsiteOutputDir(const QString &value)
+{
+    m_websiteOutputDir = value;
+}
+
+void SettingsManager::setWebsiteAutoOnExit(const bool value)
+{
+    m_websiteAutoOnExit = value;
+}
+
+void SettingsManager::setWebsiteDeployCommand(const QString &value)
+{
+    m_websiteDeployCommand = value;
+}
+
+void SettingsManager::setWebsiteAutoDeployOnExit(const bool value)
+{
+    m_websiteAutoDeployOnExit = value;
 }

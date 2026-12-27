@@ -288,7 +288,7 @@ void onCoordinatesReceived(double ra, double dec, const QString &name) {
 **Classes**:
 - [`SettingsManager`](include/settingsmanager.h) - Manages application settings in `~/.MonoObsLog/settings.json`
 - Automatically creates directory and file with defaults on first run
-- Settings: `moon_illumination_warning_percent`, `moon_angular_separation_warning_deg`, `latitude`, `longitude`, `database_path`
+- Settings: `moon_illumination_warning_percent`, `moon_angular_separation_warning_deg`, `latitude`, `longitude`, `database_path`, `sessions_folder_template`, `simbad_server`, `website_output_dir`, `website_auto_on_exit`, `website_deploy_command`, `website_auto_deploy_on_exit`
 
 **Database Path Setting**:
 - `database_path` has no default - user must select location on first run
@@ -320,6 +320,22 @@ if (m_settingsManager) {
 3. Update [`loadSettings()`](src/settingsmanager.cpp:145) and [`saveSettings()`](src/settingsmanager.cpp:154)
 4. Add UI control to [`settings_tab.ui`](uifiles/settings_tab.ui) if needed
 5. Update [`SettingsTab::loadSettingsToUI()`](src/tabs/settingstab.cpp:28) and [`onSaveButtonClicked()`](src/tabs/settingstab.cpp:42)
+
+### Website Tab (Static Site Export & Deploy)
+
+**Classes**:
+- [`WebsiteTab`](include/tabs/websitetab.h) - Manages website output settings, static asset copy, SQLite snapshot export, and deploy command execution
+- [`MainWindow::closeEvent`](src/mainwindow.cpp) - Coordinates automatic export (and optional deploy) on exit
+
+**Behavior**:
+- Static website assets come from `QCoreApplication::applicationDirPath() + "/website"` (synced into build and install outputs by CMake from `WEBOBSLOG_DIR`, default `../WebObsLogView`)
+- Default output folder when `website_output_dir` is empty: `website` subfolder next to the database file. Only `index.html`, `favicon.svg`, `css/`, `js/`, `vendor/` are copied; `.git`, `wrangler.toml`, etc. are preserved
+- `settings.json` is written from the bundled template with `database_path: "data/observations.db"` and the app's current Moon warning thresholds
+- Database snapshot uses `VACUUM INTO '<temp file>'` on the open `QSqlDatabase` connection (database is not closed), then replaces `data/observations.db` via remove+rename
+- Dirty check on exit compares a SHA-256 content fingerprint over the website-visible tables (`observations`, `sessions`, `objects`, `filters`, `filter_types`, `cameras`, `telescopes`) against a baseline captured at initialization and updated after each successful export (Qt's QSQLITE driver returns no row for `PRAGMA total_changes`, so content hashing is used instead)
+- Deploy runs `cmd.exe /d /c <command>` via async `QProcess` with working directory set to the output folder; stdout/stderr are drained continuously, and results carry exit code, stdout/stderr, and error text (`WebsiteDeployResult`)
+- Manual **Deploy** is disabled when the command field is empty. **Create**, **Deploy**, and **Save** all persist website settings. **Also deploy automatically** applies only to the exit auto-create flow
+- `MainWindow::closeEvent` ignores the initial close and runs export → optional deploy behind a modal progress dialog; success sets `m_allowExit` and calls `QCoreApplication::quit()`, failure offers **Exit Anyway** / **Cancel Exit**
 
 ### DatabaseBackup (Automated Database Backups)
 

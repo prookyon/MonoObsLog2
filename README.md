@@ -82,6 +82,13 @@ Some functionality is useless unless proper location is set in Settings tab. Als
 ### Filter Types Tab
 - Meant to allow combining statistical data from different filters of the same type. If you don't want that then feel free to create a different filter type for each filter.
 
+### Website Tab
+- Generates a local static website view of your observations (powered by the [WebObsLogView](../WebObsLogView) static viewer, bundled into the application build and install under `website/`).
+- **Output folder:** leave empty to default to a `website` subfolder next to your database file. Only known website files (`index.html`, `favicon.svg`, `css/`, `js/`, `vendor/`), `settings.json`, and `data/observations.db` are overwritten — other files in the output folder (such as `.git` or `wrangler.toml`) are left untouched. `settings.json` is written with the website database path and your Moon warning thresholds from Settings.
+- **Create:** saves the website settings and immediately writes the static files, `settings.json`, and a consistent database snapshot (via SQLite `VACUUM INTO` to a temporary file, then renamed into place).
+- **Deploy:** saves the website settings and runs the deployment command via `cmd.exe /d /c` in the output folder (for example `wrangler pages deploy . --project-name my-project` or `npx wrangler pages deploy . --project-name my-project`). Disabled while the deployment command is empty. Cancel a running deployment from its progress dialog; stdout, stderr, and exit code are shown if it fails.
+- **Automatic on exit:** if enabled and data shown on the website has changed since the last website export (detected via a content fingerprint over the website tables, so edits to sessions/objects/filters etc. also count), the app exports the website before exiting. **Also deploy automatically** additionally runs the deployment command after that automatic export. Failures show diagnostics with an **Exit Anyway** / **Cancel Exit** choice.
+
 
 ## Building
 See [BUILD.md](BUILD.md)

@@ -27,6 +27,10 @@ public:
     [[nodiscard]] Qt::ColorScheme colorScheme() const;
     [[nodiscard]] QString sessionsFolderTemplate() const;
     [[nodiscard]] QString simbadServer() const;
+    [[nodiscard]] QString websiteOutputDir() const;
+    [[nodiscard]] bool websiteAutoOnExit() const;
+    [[nodiscard]] QString websiteDeployCommand() const;
+    [[nodiscard]] bool websiteAutoDeployOnExit() const;
 
     // Setters
     void setMoonIlluminationWarningPercent(int value);
@@ -38,6 +42,10 @@ public:
     void setColorScheme(Qt::ColorScheme value);
     void setSessionsFolderTemplate(const QString &value);
     void setSimbadServer(const QString &value);
+    void setWebsiteOutputDir(const QString &value);
+    void setWebsiteAutoOnExit(bool value);
+    void setWebsiteDeployCommand(const QString &value);
+    void setWebsiteAutoDeployOnExit(bool value);
 
     // Save settings to file
     bool saveSettings();
@@ -64,6 +72,10 @@ private:
     Qt::ColorScheme m_colorScheme;
     QString m_sessionsFolderTemplate;
     QString m_simbadServer;
+    QString m_websiteOutputDir;
+    bool m_websiteAutoOnExit;
+    QString m_websiteDeployCommand;
+    bool m_websiteAutoDeployOnExit;
 
     bool m_initialized;
 };

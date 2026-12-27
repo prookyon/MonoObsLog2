@@ -13,6 +13,9 @@ QT_END_NAMESPACE
 
 class DatabaseManager;
 class SettingsManager;
+class QCloseEvent;
+class QProgressDialog;
+struct WebsiteDeployResult;
 class ObjectsTab;
 class SessionsTab;
 class CamerasTab;
@@ -23,6 +26,7 @@ class ObservationsTab;
 class ObjectStatsTab;
 class MonthlyStatsTab;
 class SkyStatsTab;
+class WebsiteTab;
 class SettingsTab;
 class AboutTab;
 
@@ -34,9 +38,16 @@ public:
     explicit MainWindow(const QString &dbPath = "observations.db", QWidget *parent = nullptr);
     ~MainWindow() override;
 
+protected:
+    void closeEvent(QCloseEvent *event) override;
+
 private:
     void initializeTabs();
     void setupConnections();
+    void startExitWebsiteFlow();
+    void onExitWebsiteDeployFinished(const WebsiteDeployResult &result);
+    void finishExitFlowWithFailure(const QString &heading, const QString &excerpt, const QString &details);
+    void closeExitProgressDialog();
 
 private:
     Ui::MainWindow *ui;
@@ -54,8 +65,13 @@ private:
     std::unique_ptr<ObjectStatsTab> m_objectStatsTab;
     std::unique_ptr<MonthlyStatsTab> m_monthlyStatsTab;
     std::unique_ptr<SkyStatsTab> m_skyStatsTab;
+    std::unique_ptr<WebsiteTab> m_websiteTab;
     std::unique_ptr<SettingsTab> m_settingsTab;
     std::unique_ptr<AboutTab> m_aboutTab;
+
+    QProgressDialog *m_exitProgressDialog = nullptr;
+    bool m_exitWebsiteFlowActive = false;
+    bool m_allowExit = false;
 };
 
 #endif // MAINWINDOW_H

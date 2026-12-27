@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>WebsiteTab</class>
+ <widget class="QWidget" name="WebsiteTab">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>963</width>
+    <height>488</height>
+   </rect>
+  </property>
+  <property name="sizePolicy">
+   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+    <horstretch>0</horstretch>
+    <verstretch>0</verstretch>
+   </sizepolicy>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="QGroupBox" name="outputGroupBox">
+     <property name="title">
+      <string>Output Folder</string>
+     </property>
+     <layout class="QVBoxLayout" name="outputLayout">
+      <item>
+       <layout class="QHBoxLayout" name="outputDirRowLayout">
+        <item>
+         <widget class="QLineEdit" name="outputDirEdit">
+          <property name="placeholderText">
+           <string>&lt;database folder&gt;/website</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="browseButton">
+          <property name="text">
+           <string>Browse...</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <widget class="QLabel" name="outputDirHintLabel">
+        <property name="text">
+         <string>Leave the output folder empty to use a website subfolder next to the database file (&lt;database folder&gt;/website). Only known website files (index.html, favicon.svg, css/, js/, vendor/), settings.json and data/observations.db are overwritten — other files in the output folder (such as .git or wrangler.toml) are kept.</string>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="deployGroupBox">
+     <property name="title">
+      <string>Deployment</string>
+     </property>
+     <layout class="QVBoxLayout" name="deployLayout">
+      <item>
+       <widget class="QLabel" name="deployCommandLabel">
+        <property name="text">
+         <string>Deployment command:</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="deployCommandEdit">
+        <property name="placeholderText">
+         <string>wrangler pages deploy . --project-name my-project</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="deployHintLabel">
+        <property name="text">
+         <string>Run via cmd.exe /d /c with the website output folder as the working directory. Example: npx wrangler pages deploy . --project-name my-project</string>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="autoGroupBox">
+     <property name="title">
+      <string>Automatic Website Creation</string>
+     </property>
+     <layout class="QVBoxLayout" name="autoLayout">
+      <item>
+       <widget class="QCheckBox" name="autoOnExitCheckBox">
+        <property name="text">
+         <string>Automatically create website on exit if data has changed</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="autoDeployCheckBox">
+        <property name="enabled">
+         <bool>false</bool>
+        </property>
+        <property name="toolTip">
+         <string>Only affects automatic creation on exit. After the website is created on exit, also run the deployment command. Manual deployment only runs with the Deploy button.</string>
+        </property>
+        <property name="text">
+         <string>Also deploy automatically</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="buttonsLayout">
+     <item>
+      <widget class="QPushButton" name="createButton">
+       <property name="toolTip">
+        <string>Save settings and generate the local website files, settings.json and a database snapshot now.</string>
+       </property>
+       <property name="text">
+        <string>Create</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="deployButton">
+       <property name="toolTip">
+        <string>Save settings and run the deployment command in the output folder. Use Create first to update local website files.</string>
+       </property>
+       <property name="text">
+        <string>Deploy</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="saveButton">
+       <property name="text">
+        <string>Save</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="horizontalSpacer">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QLabel" name="statusLabel">
+     <property name="text">
+      <string/>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <spacer name="verticalSpacer">
+     <property name="orientation">
+      <enum>Qt::Vertical</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>20</width>
+       <height>40</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
