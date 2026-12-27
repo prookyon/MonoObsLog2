@@ -7,7 +7,7 @@
 #include "ER.h"
 #include <expected>
 
-#define OBSLOGDBVERSION 3
+#define OBSLOGDBVERSION 4
 
 class DatabaseManager : public QObject
 {

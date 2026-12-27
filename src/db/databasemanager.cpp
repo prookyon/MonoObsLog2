@@ -34,6 +34,13 @@ std::expected<void, ER> DatabaseManager::initialize(const QString &dbPath)
         return std::unexpected(ER::Critical(QString("Failed to open database: %1").arg(m_database.lastError().text()) ));
     }
 
+    // SQLite foreign key enforcement (and ON DELETE CASCADE) is per-connection and off by default
+    QSqlQuery fkQuery(m_database);
+    if (!fkQuery.exec("PRAGMA foreign_keys = ON"))
+    {
+        return std::unexpected(ER::Critical(QString("Failed to enable foreign keys: %1").arg(fkQuery.lastError().text()) ));
+    }
+
     // If database didn't exist, create tables
     if (!dbExists)
     {
@@ -220,7 +227,7 @@ bool DatabaseManager::createTables() const {
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL UNIQUE,
             filter_type_id INTEGER NOT NULL,
-            FOREIGN KEY(filter_type_id) REFERENCES filter_types(id)
+            FOREIGN KEY(filter_type_id) REFERENCES filter_types(id) ON DELETE CASCADE
         )
     )";
 
@@ -243,11 +250,11 @@ bool DatabaseManager::createTables() const {
             camera_id INTEGER NOT NULL,
             telescope_id INTEGER NOT NULL,
             filter_id INTEGER NOT NULL,
-            FOREIGN KEY(session_id) REFERENCES sessions(id),
-            FOREIGN KEY(object_id) REFERENCES objects(id),
-            FOREIGN KEY(camera_id) REFERENCES cameras(id),
-            FOREIGN KEY(telescope_id) REFERENCES telescopes(id),
-            FOREIGN KEY(filter_id) REFERENCES filters(id)
+            FOREIGN KEY(session_id) REFERENCES sessions(id) ON DELETE CASCADE,
+            FOREIGN KEY(object_id) REFERENCES objects(id) ON DELETE CASCADE,
+            FOREIGN KEY(camera_id) REFERENCES cameras(id) ON DELETE CASCADE,
+            FOREIGN KEY(telescope_id) REFERENCES telescopes(id) ON DELETE CASCADE,
+            FOREIGN KEY(filter_id) REFERENCES filters(id) ON DELETE CASCADE
         )
     )";
 
@@ -303,6 +310,50 @@ std::expected<void, ER> DatabaseManager::runMigrations(const int fromVersion, co
             ON "objects" ("name", IFNULL("comments", ''));
             COMMIT;
             PRAGMA foreign_key_check;
+            PRAGMA foreign_keys = ON;)"},
+        {R"(PRAGMA foreign_keys = OFF;
+            BEGIN TRANSACTION;
+            CREATE TABLE "filters_new" (
+                "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+                "name" TEXT NOT NULL UNIQUE,
+                "filter_type_id" INTEGER NOT NULL,
+                FOREIGN KEY("filter_type_id") REFERENCES "filter_types"("id") ON DELETE CASCADE
+            );
+            INSERT INTO "filters_new" ("id", "name", "filter_type_id")
+            SELECT "id", "name", "filter_type_id" FROM "filters"
+            WHERE "filter_type_id" IN (SELECT "id" FROM "filter_types");
+            DROP TABLE "filters";
+            ALTER TABLE "filters_new" RENAME TO "filters";
+            CREATE TABLE "observations_new" (
+                "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+                "image_count" INTEGER NOT NULL,
+                "exposure_length" INTEGER NOT NULL,
+                "total_exposure" INTEGER NOT NULL,
+                "comments" TEXT,
+                "session_id" INTEGER NOT NULL,
+                "object_id" INTEGER NOT NULL,
+                "camera_id" INTEGER NOT NULL,
+                "telescope_id" INTEGER NOT NULL,
+                "filter_id" INTEGER NOT NULL,
+                FOREIGN KEY("session_id") REFERENCES "sessions"("id") ON DELETE CASCADE,
+                FOREIGN KEY("object_id") REFERENCES "objects"("id") ON DELETE CASCADE,
+                FOREIGN KEY("camera_id") REFERENCES "cameras"("id") ON DELETE CASCADE,
+                FOREIGN KEY("telescope_id") REFERENCES "telescopes"("id") ON DELETE CASCADE,
+                FOREIGN KEY("filter_id") REFERENCES "filters"("id") ON DELETE CASCADE
+            );
+            INSERT INTO "observations_new" ("id", "image_count", "exposure_length", "total_exposure", "comments",
+                "session_id", "object_id", "camera_id", "telescope_id", "filter_id")
+            SELECT "id", "image_count", "exposure_length", "total_exposure", "comments",
+                "session_id", "object_id", "camera_id", "telescope_id", "filter_id" FROM "observations"
+            WHERE "session_id" IN (SELECT "id" FROM "sessions")
+              AND "object_id" IN (SELECT "id" FROM "objects")
+              AND "camera_id" IN (SELECT "id" FROM "cameras")
+              AND "telescope_id" IN (SELECT "id" FROM "telescopes")
+              AND "filter_id" IN (SELECT "id" FROM "filters");
+            DROP TABLE "observations";
+            ALTER TABLE "observations_new" RENAME TO "observations";
+            COMMIT;
+            PRAGMA foreign_key_check;
             PRAGMA foreign_keys = ON;)"}
             };
 
@@ -310,7 +361,7 @@ std::expected<void, ER> DatabaseManager::runMigrations(const int fromVersion, co
         for (const auto &sql: migrations[v]) {
             auto statements = sql.split(";");
             for (const auto &stmt: statements) {
-                if (stmt.length() == 0)
+                if (stmt.trimmed().isEmpty())
                     continue;
 
                 if (QSqlQuery query(m_database); !query.exec(stmt)) {
