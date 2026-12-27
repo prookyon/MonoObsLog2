@@ -139,6 +139,38 @@ target_include_directories(${PROJECT_NAME}
         "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
 
+# Static companion website (WebObsLogView). Only deployable files are copied,
+# excluding the sample database, tests, docs and other development files.
+set(WEBOBSLOG_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../WebObsLogView"
+        CACHE PATH "Path to the WebObsLogView static website checkout")
+
+if (EXISTS "${WEBOBSLOG_DIR}/index.html")
+    set(WEBSITE_DEST "$<TARGET_FILE_DIR:${PROJECT_NAME}>/website")
+    set(WEBSITE_SYNC_COMMANDS
+            COMMAND ${CMAKE_COMMAND} -E rm -rf "${WEBSITE_DEST}")
+    foreach (web_dir css js vendor)
+        list(APPEND WEBSITE_SYNC_COMMANDS
+                COMMAND ${CMAKE_COMMAND} -E copy_directory
+                "${WEBOBSLOG_DIR}/${web_dir}" "${WEBSITE_DEST}/${web_dir}")
+    endforeach ()
+    foreach (web_file index.html favicon.svg settings.json)
+        list(APPEND WEBSITE_SYNC_COMMANDS
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${WEBOBSLOG_DIR}/${web_file}" "${WEBSITE_DEST}/${web_file}")
+    endforeach ()
+
+    # Always sync on build so website edits are picked up without relinking.
+    add_custom_target(sync_website ALL ${WEBSITE_SYNC_COMMANDS} VERBATIM)
+    add_dependencies(${PROJECT_NAME} sync_website)
+
+    install(DIRECTORY "${WEBOBSLOG_DIR}/css" "${WEBOBSLOG_DIR}/js" "${WEBOBSLOG_DIR}/vendor"
+            DESTINATION "${CMAKE_INSTALL_BINDIR}/website")
+    install(FILES "${WEBOBSLOG_DIR}/index.html" "${WEBOBSLOG_DIR}/favicon.svg" "${WEBOBSLOG_DIR}/settings.json"
+            DESTINATION "${CMAKE_INSTALL_BINDIR}/website")
+else ()
+    message(WARNING "WebObsLogView not found at ${WEBOBSLOG_DIR}; website files will not be included")
+endif ()
+
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
         Qt6::Core

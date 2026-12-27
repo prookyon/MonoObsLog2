@@ -47,3 +47,22 @@ To install somewhere else from the command line, pass an explicit prefix:
 
 The install step copies the executable and linked runtime dependencies, then runs Qt6 deployment for Qt libraries, plugins, and compiler runtime files.
 
+# Static companion website (WebObsLogView)
+
+By default CMake looks for the `WebObsLogView` repository next to this repository (`../WebObsLogView`).
+Point CMake at a different checkout with `-DWEBOBSLOG_DIR=/path/to/WebObsLogView` if needed; if it is
+not found, the build still succeeds with a CMake warning and just skips the website files.
+
+Only the deployable website files are included (`index.html`, `favicon.svg`, `settings.json`, `css/`,
+`js/`, `vendor/`). The sample `data/observations.db`, tests, docs, and scripts are excluded.
+
+- **Development builds:** every build syncs the latest website files into `website/` next to the built
+  `MonoObsLog.exe` (via the `sync_website` target). Editing a website file and rebuilding is enough — no
+  CMake reconfigure or C++ relink is required.
+- **Deployment:** `cmake --install` copies the same files from `WEBOBSLOG_DIR` into `bin/website/` inside
+  the install prefix (e.g. `deploy/bin/website/`), next to the installed executable.
+
+In both cases the application can find the website at
+`QCoreApplication::applicationDirPath() + "/website"`. Note that browsers block `fetch()` on `file://`
+pages, so previewing locally requires serving that folder over HTTP (or opening the deployed URL).
+
