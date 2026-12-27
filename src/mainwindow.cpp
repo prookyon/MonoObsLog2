@@ -239,6 +239,7 @@ void MainWindow::initializeTabs()
     sessionsTabWidget->setLayout(sessionsLayout);
     sessionsLayout->setContentsMargins(0, 0, 0, 0);
     ui->tabWidget->addTab(sessionsTabWidget, "Sessions");
+    m_sessionsPage = sessionsTabWidget;
 
     auto *camerasTabWidget = new QWidget();
     // ReSharper disable once CppDFAMemoryLeak
@@ -260,6 +261,7 @@ void MainWindow::initializeTabs()
     filtersTabWidget->setLayout(filtersLayout);
     filtersLayout->setContentsMargins(0, 0, 0, 0);
     ui->tabWidget->addTab(filtersTabWidget, "Filters");
+    m_filtersPage = filtersTabWidget;
 
     auto *telescopesTabWidget = new QWidget();
     // ReSharper disable once CppDFAMemoryLeak
@@ -274,6 +276,7 @@ void MainWindow::initializeTabs()
     observationsTabWidget->setLayout(observationsLayout);
     observationsLayout->setContentsMargins(0, 0, 0, 0);
     ui->tabWidget->addTab(observationsTabWidget, "Observations");
+    m_observationsPage = observationsTabWidget;
 
     auto *objectStatsTabWidget = new QWidget();
     // ReSharper disable once CppDFAMemoryLeak
@@ -281,6 +284,7 @@ void MainWindow::initializeTabs()
     objectStatsTabWidget->setLayout(objectStatsLayout);
     objectStatsLayout->setContentsMargins(0, 0, 0, 0);
     ui->tabWidget->addTab(objectStatsTabWidget, "Object Stats");
+    m_objectStatsPage = objectStatsTabWidget;
 
     auto *monthlyStatsTabWidget = new QWidget();
     // ReSharper disable once CppDFAMemoryLeak
@@ -288,11 +292,13 @@ void MainWindow::initializeTabs()
     monthlyStatsTabWidget->setLayout(monthlyStatsLayout);
     monthlyStatsLayout->setContentsMargins(0, 0, 0, 0);
     ui->tabWidget->addTab(monthlyStatsTabWidget, "Monthly Stats");
+    m_monthlyStatsPage = monthlyStatsTabWidget;
 
     auto *skyStatsTabWidget = new QWidget();
     auto *skyStatsLayout = new QVBoxLayout(skyStatsTabWidget);
     skyStatsLayout->setContentsMargins(0, 0, 0, 0);
     ui->tabWidget->addTab(skyStatsTabWidget, "Sky Stats");
+    m_skyStatsPage = skyStatsTabWidget;
 
     auto *websiteTabWidget = new QWidget();
     auto *websiteLayout = new QVBoxLayout(websiteTabWidget);
@@ -378,35 +384,35 @@ void MainWindow::setupConnections()
             { QMessageBox::warning(this, "Database Error", error); });
 
     // Connect tab switching to refresh data
-    connect(ui->tabWidget, QOverload<int>::of(&QTabWidget::currentChanged), this, [this](const int index)
+    connect(ui->tabWidget, &QTabWidget::currentChanged, this, [this](const int index)
             {
-        // Refresh Sessions tab when it's activated (index 1)
-        if (index == 1 && m_sessionsTab)
+        QWidget *currentPage = ui->tabWidget->widget(index);
+        if (!currentPage)
+        {
+            return;
+        }
+
+        if (currentPage == m_sessionsPage && m_sessionsTab)
         {
             m_sessionsTab->refreshData();
         }
-        // Refresh Filters tab when it's activated (index 4)
-        if (index == 4 && m_filtersTab)
+        else if (currentPage == m_filtersPage && m_filtersTab)
         {
             m_filtersTab->refreshData();
         }
-        // Refresh Observations tab when it's activated (index 6)
-        else if (index == 6 && m_observationsTab)
+        else if (currentPage == m_observationsPage && m_observationsTab)
         {
             m_observationsTab->refreshData();
         }
-        // Refresh Object Stats tab when it's activated (index 7)
-        else if (index == 7 && m_objectStatsTab)
+        else if (currentPage == m_objectStatsPage && m_objectStatsTab)
         {
             m_objectStatsTab->refreshData();
         }
-        // Refresh Monthly Stats tab when it's activated (index 8)
-        else if (index == 8 && m_monthlyStatsTab)
+        else if (currentPage == m_monthlyStatsPage && m_monthlyStatsTab)
         {
             m_monthlyStatsTab->refreshData();
         }
-        // Refresh Sky Stats tab when it's activated (index 9)
-        else if (index == 9 && m_skyStatsTab)
+        else if (currentPage == m_skyStatsPage && m_skyStatsTab)
         {
             m_skyStatsTab->refreshData();
         } });

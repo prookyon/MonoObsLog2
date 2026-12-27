@@ -69,6 +69,14 @@ private:
     SettingsTab *m_settingsTab = nullptr;
     AboutTab *m_aboutTab = nullptr;
 
+    // Page containers for tabs that refresh when activated
+    QWidget *m_sessionsPage = nullptr;
+    QWidget *m_filtersPage = nullptr;
+    QWidget *m_observationsPage = nullptr;
+    QWidget *m_objectStatsPage = nullptr;
+    QWidget *m_monthlyStatsPage = nullptr;
+    QWidget *m_skyStatsPage = nullptr;
+
     QProgressDialog *m_exitProgressDialog = nullptr;
     bool m_exitWebsiteFlowActive = false;
     bool m_allowExit = false;
