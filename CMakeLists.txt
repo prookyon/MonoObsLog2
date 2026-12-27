@@ -6,6 +6,8 @@ endif ()
 
 project(MonoObsLog VERSION 1.2.0 LANGUAGES CXX)
 
+option(MONOOBSLOG_BUILD_TESTS "Build tests" ON)
+
 set(PROJECT_DEFAULT_INSTALL_PREFIX "${CMAKE_CURRENT_SOURCE_DIR}/deploy")
 if (CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT
         OR CMAKE_INSTALL_PREFIX STREQUAL "C:/Program Files (x86)/${PROJECT_NAME}")
@@ -17,6 +19,9 @@ endif ()
 
 include(GNUInstallDirs)
 include(FetchContent)
+# Dependency tests are not part of this project; tests are controlled by
+# MONOOBSLOG_BUILD_TESTS after the application targets are defined.
+set(BUILD_TESTING OFF CACHE BOOL "Disable dependency-provided tests" FORCE)
 FetchContent_Declare(
         supernovas
         GIT_REPOSITORY https://github.com/Smithsonian/SuperNOVAS.git
@@ -36,7 +41,6 @@ include("${CMAKE_CURRENT_LIST_DIR}/cmake/Qwt.cmake")
 
 
 set(PROJECT_SOURCES
-    src/main.cpp
     src/mainwindow.cpp
     src/settingsmanager.cpp
     src/db/databasemanager.cpp
@@ -118,11 +122,37 @@ set(PROJECT_UI
 
 set(app_icon_resource_windows "${CMAKE_CURRENT_SOURCE_DIR}/images/resources.rc")
 
-
-qt_add_executable(${PROJECT_NAME}
+qt_add_library(monoobslog_core STATIC
     ${PROJECT_SOURCES}
     ${PROJECT_HEADERS}
     ${PROJECT_UI}
+)
+
+target_compile_features(monoobslog_core PUBLIC cxx_std_23)
+
+set_target_properties(monoobslog_core PROPERTIES
+        AUTOUIC_SEARCH_PATHS "${CMAKE_CURRENT_SOURCE_DIR}/uifiles"
+)
+
+target_include_directories(monoobslog_core
+        PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/include"
+)
+
+target_link_libraries(monoobslog_core
+    PUBLIC
+        Qt6::Core
+        Qt6::Widgets
+        Qt6::Sql
+        Qt6::Network
+        libzip::zip
+        supernovas::core
+        OpenXLSX::OpenXLSX
+        Qwt::Qwt
+)
+
+qt_add_executable(${PROJECT_NAME}
+    src/main.cpp
     resources.qrc
     ${app_icon_resource_windows}
 )
@@ -131,15 +161,9 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
 APP_VERSION="${PROJECT_VERSION}"
 )
 
-target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23)
-
-set_target_properties(${PROJECT_NAME} PROPERTIES
-        AUTOUIC_SEARCH_PATHS "${CMAKE_CURRENT_SOURCE_DIR}/uifiles"
-)
-
-target_include_directories(${PROJECT_NAME}
-        PRIVATE
-        "${CMAKE_CURRENT_SOURCE_DIR}/include"
+target_link_libraries(${PROJECT_NAME}
+    PRIVATE
+        monoobslog_core
 )
 
 # Static companion website (WebObsLogView). Only deployable files are copied,
@@ -173,19 +197,6 @@ if (EXISTS "${WEBOBSLOG_DIR}/index.html")
 else ()
     message(WARNING "WebObsLogView not found at ${WEBOBSLOG_DIR}; website files will not be included")
 endif ()
-
-target_link_libraries(${PROJECT_NAME}
-    PRIVATE
-        Qt6::Core
-        Qt6::Widgets
-        Qt6::Sql
-        Qt6::Network
-        libzip::zip
-        supernovas::core
-        OpenXLSX::OpenXLSX
-        Qwt::Qwt
-)
-
 
 if (WIN32)
     # Set Windows subsystem to Windows (not console)
@@ -240,4 +251,9 @@ if (WIN32)
             --force
     )
     install(SCRIPT ${qt_deploy_script})
+endif ()
+
+if (MONOOBSLOG_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
 endif ()
