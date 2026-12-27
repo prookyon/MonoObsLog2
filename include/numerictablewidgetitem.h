@@ -33,6 +33,20 @@ public:
             if (ok)
                 return UnitConversions::formatDuration(seconds);
         }
+        else if (role == Qt::DisplayRole && m_numberType == NumberType::CoordinateRA)
+        {
+            bool ok;
+            const double hours = value.toDouble(&ok);
+            if (ok)
+                return UnitConversions::formatRA(hours);
+        }
+        else if (role == Qt::DisplayRole && m_numberType == NumberType::CoordinateDEC)
+        {
+            bool ok;
+            const double degrees = value.toDouble(&ok);
+            if (ok)
+                return UnitConversions::formatDec(degrees);
+        }
         return value;
     }
 

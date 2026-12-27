@@ -391,8 +391,9 @@ void ObjectsTab::onEditButtonClicked()
     const QTableWidgetItem *nameItem = ui->objectsTable->item(currentRow, 0);
     const int objectId = nameItem->data(Qt::UserRole).toInt();
     const QString currentName = nameItem->text();
-    const QString currentRa = ui->objectsTable->item(currentRow, 1)->text();
-    const QString currentDec = ui->objectsTable->item(currentRow, 2)->text();
+    // Read the unformatted values from EditRole rather than the formatted display text.
+    const QString currentRa = ui->objectsTable->item(currentRow, 1)->data(Qt::EditRole).toString();
+    const QString currentDec = ui->objectsTable->item(currentRow, 2)->data(Qt::EditRole).toString();
     const QString currentComments = ui->objectsTable->item(currentRow, 4)->text();
 
     // Show dialog
