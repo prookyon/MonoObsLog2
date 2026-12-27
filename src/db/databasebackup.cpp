@@ -87,7 +87,7 @@ bool DatabaseBackup::isBackupNeeded(const QString &latestBackupPath)
     return daysSinceBackup >= 7;
 }
 
-bool DatabaseBackup::createZipBackup(const QString &dbPath, const QString &backupPath, QString &errorMessage)
+bool DatabaseBackup::createZipBackup(const QString &dbPath, const QString &settingsPath, const QString &backupPath, QString &errorMessage)
 {
     // Open the zip archive for writing
     int errorp;
@@ -143,6 +143,39 @@ bool DatabaseBackup::createZipBackup(const QString &dbPath, const QString &backu
         return false;
     }
 
+    // Add user settings file to archive if available
+    QByteArray settingsData;
+    if (!settingsPath.isEmpty() && QFile::exists(settingsPath))
+    {
+        QFile settingsFile(settingsPath);
+        if (!settingsFile.open(QIODevice::ReadOnly))
+        {
+            errorMessage = QString("Failed to open settings file: %1").arg(settingsFile.errorString());
+            zip_close(archive);
+            return false;
+        }
+
+        settingsData = settingsFile.readAll();
+        settingsFile.close();
+
+        const QString settingsFileName = QFileInfo(settingsPath).fileName();
+        zip_source_t *settingsSource = zip_source_buffer(archive, settingsData.constData(), settingsData.size(), 0);
+        if (!settingsSource)
+        {
+            errorMessage = QString("Failed to create zip source for settings: %1").arg(zip_strerror(archive));
+            zip_close(archive);
+            return false;
+        }
+
+        if (zip_file_add(archive, settingsFileName.toUtf8().constData(), settingsSource, ZIP_FL_ENC_UTF_8) < 0)
+        {
+            errorMessage = QString("Failed to add settings file to archive: %1").arg(zip_strerror(archive));
+            zip_source_free(settingsSource);
+            zip_close(archive);
+            return false;
+        }
+    }
+
     // Close the archive
     if (zip_close(archive) < 0)
     {
@@ -153,7 +186,7 @@ bool DatabaseBackup::createZipBackup(const QString &dbPath, const QString &backu
     return true;
 }
 
-bool DatabaseBackup::createBackup(const QString &dbPath, QString &errorMessage)
+bool DatabaseBackup::createBackup(const QString &dbPath, QString &errorMessage, const QString &settingsPath)
 {
     // Verify database file exists
     if (!QFile::exists(dbPath))
@@ -181,7 +214,7 @@ bool DatabaseBackup::createBackup(const QString &dbPath, QString &errorMessage)
     const QString backupPath = QDir(backupDir).filePath(backupFileName);
 
     // Create the zip backup
-    if (!createZipBackup(dbPath, backupPath, errorMessage))
+    if (!createZipBackup(dbPath, settingsPath, backupPath, errorMessage))
     {
         return false;
     }
@@ -191,7 +224,7 @@ bool DatabaseBackup::createBackup(const QString &dbPath, QString &errorMessage)
     return true;
 }
 
-bool DatabaseBackup::checkAndBackupIfNeeded(const QString &dbPath, QString &errorMessage)
+bool DatabaseBackup::checkAndBackupIfNeeded(const QString &dbPath, QString &errorMessage, const QString &settingsPath)
 {
     // Get backup directory
     const QString backupDir = getBackupDirectory(dbPath);
@@ -204,7 +237,7 @@ bool DatabaseBackup::checkAndBackupIfNeeded(const QString &dbPath, QString &erro
     if (isBackupNeeded(latestBackup))
     {
         qDebug() << "Backup needed. Creating new backup...";
-        if (!createBackup(dbPath, errorMessage))
+        if (!createBackup(dbPath, errorMessage, settingsPath))
         {
             return false;
         }

@@ -345,6 +345,7 @@ if (m_settingsManager) {
 - [`DatabaseBackup`](include/db/databasebackup.h) - Manages database backups in zip format
 - Creates backups in `ObsLogBackup` subfolder of database location
 - Backup filename: `observations_backup_YYYY-MM-DD.zip`
+- Zip contains both the database file and the user settings file (`settings.json`)
 - Uses libzip library for cross-platform zip creation
 
 **Automatic Backup Logic** ([`main.cpp`](src/main.cpp:81)):
@@ -357,7 +358,7 @@ if (m_settingsManager) {
 ```cpp
 DatabaseBackup backupManager;
 QString errorMessage;
-if (!backupManager.checkAndBackupIfNeeded(dbPath, errorMessage)) {
+if (!backupManager.checkAndBackupIfNeeded(dbPath, errorMessage, SettingsManager::getSettingsFilePath())) {
     // Handle error - warn user but continue
 }
 ```

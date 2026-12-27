@@ -16,6 +16,7 @@ public:
     bool initialize();
 
     static const QStringList SimbadServers;
+    static QString getSettingsFilePath();
 
     // Getters
     [[nodiscard]] int moonIlluminationWarningPercent() const;
@@ -58,7 +59,6 @@ signals:
 private:
     bool loadSettings();
     bool createDefaultSettings();
-    static QString getSettingsFilePath() ;
 
     static QString getSettingsDirectoryPath();
 

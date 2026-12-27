@@ -86,7 +86,7 @@ int main(int argc, char *argv[])
         // Check and create database backup if needed
         DatabaseBackup backupManager;
         QString backupErrorMessage;
-        if (!backupManager.checkAndBackupIfNeeded(dbPath, backupErrorMessage))
+        if (!backupManager.checkAndBackupIfNeeded(dbPath, backupErrorMessage, SettingsManager::getSettingsFilePath()))
         {
             // Backup failed, but we can still continue - just warn the user
             QMessageBox::warning(nullptr, "Backup Warning",
