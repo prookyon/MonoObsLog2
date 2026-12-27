@@ -11,12 +11,14 @@ class SettingsManager : public QObject
 
 public:
     explicit SettingsManager(QObject *parent = nullptr);
+    explicit SettingsManager(const QString &settingsFilePath, QObject *parent = nullptr);
     ~SettingsManager() override;
 
     bool initialize();
 
     static const QStringList SimbadServers;
     static QString getSettingsFilePath();
+    [[nodiscard]] QString settingsFilePath() const;
 
     // Getters
     [[nodiscard]] int moonIlluminationWarningPercent() const;
@@ -61,6 +63,8 @@ private:
     bool createDefaultSettings();
 
     static QString getSettingsDirectoryPath();
+
+    QString m_settingsFilePath;
 
     // Settings values
     int m_moonIlluminationWarningPercent;

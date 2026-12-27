@@ -1,5 +1,6 @@
 #include "settingsmanager.h"
 #include <QDir>
+#include <QFileInfo>
 #include <QJsonObject>
 #include <QDebug>
 #include <QStandardPaths>
@@ -11,7 +12,13 @@ const QStringList SettingsManager::SimbadServers = {
 };
 
 SettingsManager::SettingsManager(QObject *parent)
+    : SettingsManager(getSettingsFilePath(), parent)
+{
+}
+
+SettingsManager::SettingsManager(const QString &settingsFilePath, QObject *parent)
     : QObject(parent),
+      m_settingsFilePath(settingsFilePath.isEmpty() ? getSettingsFilePath() : settingsFilePath),
       m_moonIlluminationWarningPercent(75),
       m_moonAngularSeparationWarningDeg(60),
       m_latitude(0.0),
@@ -34,8 +41,8 @@ SettingsManager::~SettingsManager()
 
 bool SettingsManager::initialize()
 {
-    const QString settingsDir = getSettingsDirectoryPath();
-    const QString settingsFile = getSettingsFilePath();
+    const QString settingsFile = m_settingsFilePath;
+    const QString settingsDir = QFileInfo(settingsFile).absolutePath();
 
     // Check if directory exists, create if not
     if (const QDir dir; !dir.exists(settingsDir))
@@ -86,6 +93,11 @@ QString SettingsManager::getSettingsFilePath()
     return QDir(getSettingsDirectoryPath()).filePath("settings.json");
 }
 
+QString SettingsManager::settingsFilePath() const
+{
+    return m_settingsFilePath;
+}
+
 bool SettingsManager::createDefaultSettings()
 {
     // Set default values
@@ -121,7 +133,7 @@ bool SettingsManager::createDefaultSettings()
 
     // Write to file
     const QJsonDocument doc(jsonObj);
-    QFile file(getSettingsFilePath());
+    QFile file(m_settingsFilePath);
 
     if (!file.open(QIODevice::WriteOnly))
     {
@@ -142,7 +154,7 @@ bool SettingsManager::createDefaultSettings()
 
 bool SettingsManager::loadSettings()
 {
-    QFile file(getSettingsFilePath());
+    QFile file(m_settingsFilePath);
 
     if (!file.open(QIODevice::ReadOnly))
     {
@@ -200,7 +212,7 @@ bool SettingsManager::saveSettings()
     jsonObj["website_auto_deploy_on_exit"] = m_websiteAutoDeployOnExit;
 
     const QJsonDocument doc(jsonObj);
-    QFile file(getSettingsFilePath());
+    QFile file(m_settingsFilePath);
 
     if (!file.open(QIODevice::WriteOnly))
     {
