@@ -31,9 +31,9 @@ signals:
 
 private:
     void cleanup();
-    [[nodiscard]] bool createTables() const;
+    [[nodiscard]] std::expected<void, ER> createTables();
     [[nodiscard]] bool tableExists(const QString &tableName) const;
-    std::expected<void, ER> runMigrations(int fromVersion, int toVersion) const;
+    std::expected<void, ER> runMigrations(int fromVersion, int toVersion);
 
 
     QString m_connectionName;
