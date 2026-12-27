@@ -25,8 +25,8 @@
 
 MainWindow::MainWindow(const QString &dbPath, QWidget *parent)
     : QMainWindow(parent), ui(new Ui::MainWindow),
-      m_dbManager(std::make_unique<DatabaseManager>(this)),
-      m_settingsManager(std::make_unique<SettingsManager>(this))
+      m_dbManager(std::make_unique<DatabaseManager>()),
+      m_settingsManager(std::make_unique<SettingsManager>())
 {
     ui->setupUi(this);
 
@@ -56,6 +56,7 @@ MainWindow::MainWindow(const QString &dbPath, QWidget *parent)
 
 MainWindow::~MainWindow()
 {
+    delete ui->centralwidget;
     delete ui;
 }
 
@@ -156,7 +157,7 @@ void MainWindow::startExitWebsiteFlow()
                            m_exitProgressDialog->setMinimumDuration(0);
                            m_exitProgressDialog->setAutoClose(false);
                            m_exitProgressDialog->setAutoReset(false);
-                           connect(m_exitProgressDialog, &QProgressDialog::canceled, m_websiteTab.get(),
+                           connect(m_exitProgressDialog, &QProgressDialog::canceled, m_websiteTab,
                                    &WebsiteTab::cancelDeploy);
                            m_exitProgressDialog->show();
                        });
@@ -313,44 +314,44 @@ void MainWindow::initializeTabs()
     ui->tabWidget->addTab(aboutTabWidget, "About");
 
     // Create tab instances with the newly created widgets
-    m_objectsTab = std::make_unique<ObjectsTab>(m_dbManager.get(), m_settingsManager.get(), objectsTabWidget);
-    objectsLayout->addWidget(m_objectsTab.get());
+    m_objectsTab = new ObjectsTab(m_dbManager.get(), m_settingsManager.get(), objectsTabWidget);
+    objectsLayout->addWidget(m_objectsTab);
 
-    m_sessionsTab = std::make_unique<SessionsTab>(m_dbManager.get(), m_settingsManager.get(), sessionsTabWidget);
-    sessionsLayout->addWidget(m_sessionsTab.get());
+    m_sessionsTab = new SessionsTab(m_dbManager.get(), m_settingsManager.get(), sessionsTabWidget);
+    sessionsLayout->addWidget(m_sessionsTab);
 
-    m_camerasTab = std::make_unique<CamerasTab>(m_dbManager.get(), camerasTabWidget);
-    camerasLayout->addWidget(m_camerasTab.get());
+    m_camerasTab = new CamerasTab(m_dbManager.get(), camerasTabWidget);
+    camerasLayout->addWidget(m_camerasTab);
 
-    m_filterTypesTab = std::make_unique<FilterTypesTab>(m_dbManager.get(), filterTypesTabWidget);
-    filterTypesLayout->addWidget(m_filterTypesTab.get());
+    m_filterTypesTab = new FilterTypesTab(m_dbManager.get(), filterTypesTabWidget);
+    filterTypesLayout->addWidget(m_filterTypesTab);
 
-    m_filtersTab = std::make_unique<FiltersTab>(m_dbManager.get(), filtersTabWidget);
-    filtersLayout->addWidget(m_filtersTab.get());
+    m_filtersTab = new FiltersTab(m_dbManager.get(), filtersTabWidget);
+    filtersLayout->addWidget(m_filtersTab);
 
-    m_telescopesTab = std::make_unique<TelescopesTab>(m_dbManager.get(), telescopesTabWidget);
-    telescopesLayout->addWidget(m_telescopesTab.get());
+    m_telescopesTab = new TelescopesTab(m_dbManager.get(), telescopesTabWidget);
+    telescopesLayout->addWidget(m_telescopesTab);
 
-    m_observationsTab = std::make_unique<ObservationsTab>(m_dbManager.get(), m_settingsManager.get(), observationsTabWidget);
-    observationsLayout->addWidget(m_observationsTab.get());
+    m_observationsTab = new ObservationsTab(m_dbManager.get(), m_settingsManager.get(), observationsTabWidget);
+    observationsLayout->addWidget(m_observationsTab);
 
-    m_objectStatsTab = std::make_unique<ObjectStatsTab>(m_dbManager.get(), objectStatsTabWidget);
-    objectStatsLayout->addWidget(m_objectStatsTab.get());
+    m_objectStatsTab = new ObjectStatsTab(m_dbManager.get(), objectStatsTabWidget);
+    objectStatsLayout->addWidget(m_objectStatsTab);
 
-    m_monthlyStatsTab = std::make_unique<MonthlyStatsTab>(m_dbManager.get(), monthlyStatsTabWidget);
-    monthlyStatsLayout->addWidget(m_monthlyStatsTab.get());
+    m_monthlyStatsTab = new MonthlyStatsTab(m_dbManager.get(), monthlyStatsTabWidget);
+    monthlyStatsLayout->addWidget(m_monthlyStatsTab);
 
-    m_skyStatsTab = std::make_unique<SkyStatsTab>(m_dbManager.get(), m_settingsManager.get(), skyStatsTabWidget);
-    skyStatsLayout->addWidget(m_skyStatsTab.get());
+    m_skyStatsTab = new SkyStatsTab(m_dbManager.get(), m_settingsManager.get(), skyStatsTabWidget);
+    skyStatsLayout->addWidget(m_skyStatsTab);
 
-    m_websiteTab = std::make_unique<WebsiteTab>(m_dbManager.get(), m_settingsManager.get(), websiteTabWidget);
-    websiteLayout->addWidget(m_websiteTab.get());
+    m_websiteTab = new WebsiteTab(m_dbManager.get(), m_settingsManager.get(), websiteTabWidget);
+    websiteLayout->addWidget(m_websiteTab);
 
-    m_settingsTab = std::make_unique<SettingsTab>(m_dbManager.get(), m_settingsManager.get(), settingsTabWidget);
-    settingsLayout->addWidget(m_settingsTab.get());
+    m_settingsTab = new SettingsTab(m_dbManager.get(), m_settingsManager.get(), settingsTabWidget);
+    settingsLayout->addWidget(m_settingsTab);
 
-    m_aboutTab = std::make_unique<AboutTab>(m_dbManager.get(), aboutTabWidget);
-    aboutLayout->addWidget(m_aboutTab.get());
+    m_aboutTab = new AboutTab(m_dbManager.get(), aboutTabWidget);
+    aboutLayout->addWidget(m_aboutTab);
 
     // Initialize each tab
     m_objectsTab->initialize();
@@ -370,7 +371,7 @@ void MainWindow::initializeTabs()
 
 void MainWindow::setupConnections()
 {
-    connect(m_websiteTab.get(), &WebsiteTab::deployFinished, this, &MainWindow::onExitWebsiteDeployFinished);
+    connect(m_websiteTab, &WebsiteTab::deployFinished, this, &MainWindow::onExitWebsiteDeployFinished);
 
     // Connect database signals if needed
     connect(m_dbManager.get(), &DatabaseManager::errorOccurred, this, [this](const QString &error)

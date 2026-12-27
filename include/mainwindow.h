@@ -54,20 +54,20 @@ private:
     std::unique_ptr<DatabaseManager> m_dbManager;
     std::unique_ptr<SettingsManager> m_settingsManager;
 
-    // Tab managers
-    std::unique_ptr<ObjectsTab> m_objectsTab;
-    std::unique_ptr<SessionsTab> m_sessionsTab;
-    std::unique_ptr<CamerasTab> m_camerasTab;
-    std::unique_ptr<FilterTypesTab> m_filterTypesTab;
-    std::unique_ptr<FiltersTab> m_filtersTab;
-    std::unique_ptr<TelescopesTab> m_telescopesTab;
-    std::unique_ptr<ObservationsTab> m_observationsTab;
-    std::unique_ptr<ObjectStatsTab> m_objectStatsTab;
-    std::unique_ptr<MonthlyStatsTab> m_monthlyStatsTab;
-    std::unique_ptr<SkyStatsTab> m_skyStatsTab;
-    std::unique_ptr<WebsiteTab> m_websiteTab;
-    std::unique_ptr<SettingsTab> m_settingsTab;
-    std::unique_ptr<AboutTab> m_aboutTab;
+    // Tab widgets are owned by the Qt parent-child hierarchy
+    ObjectsTab *m_objectsTab = nullptr;
+    SessionsTab *m_sessionsTab = nullptr;
+    CamerasTab *m_camerasTab = nullptr;
+    FilterTypesTab *m_filterTypesTab = nullptr;
+    FiltersTab *m_filtersTab = nullptr;
+    TelescopesTab *m_telescopesTab = nullptr;
+    ObservationsTab *m_observationsTab = nullptr;
+    ObjectStatsTab *m_objectStatsTab = nullptr;
+    MonthlyStatsTab *m_monthlyStatsTab = nullptr;
+    SkyStatsTab *m_skyStatsTab = nullptr;
+    WebsiteTab *m_websiteTab = nullptr;
+    SettingsTab *m_settingsTab = nullptr;
+    AboutTab *m_aboutTab = nullptr;
 
     QProgressDialog *m_exitProgressDialog = nullptr;
     bool m_exitWebsiteFlowActive = false;
