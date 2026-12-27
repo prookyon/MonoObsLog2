@@ -3,30 +3,48 @@
 #include <QSqlError>
 #include <QDebug>
 #include <QFile>
+#include <QUuid>
 #include <vector>
 
 DatabaseManager::DatabaseManager(QObject *parent)
-    : QObject(parent), m_initialized(false)
+    : QObject(parent),
+      m_connectionName(QStringLiteral("obslog_%1").arg(QUuid::createUuid().toString(QUuid::WithoutBraces))),
+      m_initialized(false)
 {
 }
 
 DatabaseManager::~DatabaseManager()
 {
-    if (m_database.isOpen())
+    cleanup();
+}
+
+void DatabaseManager::cleanup()
+{
+    if (m_database.isValid())
     {
-        m_database.close();
+        if (m_database.isOpen())
+        {
+            m_database.close();
+        }
+        m_database = QSqlDatabase();
+    }
+
+    if (!m_connectionName.isEmpty() && QSqlDatabase::contains(m_connectionName))
+    {
+        QSqlDatabase::removeDatabase(m_connectionName);
     }
 }
 
 std::expected<void, ER> DatabaseManager::initialize(const QString &dbPath)
 {
+    cleanup();
     m_dbPath = dbPath;
 
     // Check if database file exists
     const bool dbExists = QFile::exists(m_dbPath);
 
     // Open/create the database
-    m_database = QSqlDatabase::addDatabase("QSQLITE");
+    m_database = QSqlDatabase::addDatabase("QSQLITE", m_connectionName);
     m_database.setDatabaseName(m_dbPath);
 
     if (!m_database.open())

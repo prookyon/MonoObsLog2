@@ -30,11 +30,13 @@ signals:
     void databaseInitialized();
 
 private:
+    void cleanup();
     [[nodiscard]] bool createTables() const;
     [[nodiscard]] bool tableExists(const QString &tableName) const;
     std::expected<void, ER> runMigrations(int fromVersion, int toVersion) const;
 
 
+    QString m_connectionName;
     QSqlDatabase m_database;
     QString m_dbPath;
     bool m_initialized;
