@@ -49,6 +49,7 @@ This was an Excel workbook, then a Python application and now in C++ Qt6.
 
 ### Settings
 Some functionality is useless unless proper location is set in Settings tab. Also, the application assumes that your observing location has the same timezone as your computer.
+Use **Switch Database** to select an existing SQLite database or choose a location for a new one; the application saves the selection and restarts to open it.
 
 ### Adding Data
 1. Add Telescopes, Cameras, Filter Types, Filters, Objects and Sessions first

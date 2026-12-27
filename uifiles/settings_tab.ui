@@ -191,6 +191,39 @@
     </widget>
    </item>
    <item>
+    <widget class="QGroupBox" name="databaseGroupBox">
+     <property name="title">
+      <string>Database</string>
+     </property>
+     <layout class="QFormLayout" name="databaseFormLayout">
+      <item row="0" column="0">
+       <widget class="QLabel" name="databasePathLabel">
+        <property name="text">
+         <string>Current database:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QLineEdit" name="databasePathEdit">
+        <property name="readOnly">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="0" colspan="2">
+       <widget class="QPushButton" name="switchDatabaseButton">
+        <property name="text">
+         <string>Switch Database</string>
+        </property>
+        <property name="toolTip">
+         <string>Choose an existing or new SQLite database. The application will restart to switch databases.</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
     <layout class="QHBoxLayout" name="horizontalLayout">
      <item>
       <spacer name="horizontalSpacer">

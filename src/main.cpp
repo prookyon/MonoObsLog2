@@ -3,6 +3,7 @@
 #include "db/databasebackup.h"
 #include <QApplication>
 #include <QFileDialog>
+#include <QFile>
 #include <QFileInfo>
 #include <QMessageBox>
 #include <QDir>
@@ -80,8 +81,8 @@ int main(int argc, char *argv[])
         dbPath = selectedPath;
     }
 
-    if (!needsNewPath)
-    { // skip the backup for first run as DB file has not been created yet
+    if (QFile::exists(dbPath))
+    { // skip the backup when a new database file has not been created yet
 
         // Check and create database backup if needed
         DatabaseBackup backupManager;

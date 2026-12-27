@@ -1,7 +1,12 @@
 #include "tabs/settingstab.h"
 #include "ui_settings_tab.h"
 #include "settingsmanager.h"
+#include <QCoreApplication>
+#include <QDir>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QMessageBox>
+#include <QProcess>
 #include <QPushButton>
 #include <QStyleFactory>
 #include <QstyleHints>
@@ -23,6 +28,7 @@ void SettingsTab::initialize()
 
     // Connect Save button
     connect(ui->saveButton, &QPushButton::clicked, this, &SettingsTab::onSaveButtonClicked);
+    connect(ui->switchDatabaseButton, &QPushButton::clicked, this, &SettingsTab::onSwitchDatabaseButtonClicked);
 
     // Initialize the tab UI and data
     refreshData();
@@ -74,6 +80,7 @@ void SettingsTab::loadSettingsToUI()
 
     ui->sessionsFolderEdit->setText(m_settingsManager->sessionsFolderTemplate());
     ui->simbadServerComboBox->setCurrentText(m_settingsManager->simbadServer());
+    ui->databasePathEdit->setText(m_settingsManager->databasePath());
 }
 
 void SettingsTab::onSaveButtonClicked()
@@ -109,4 +116,78 @@ void SettingsTab::onSaveButtonClicked()
     {
         QMessageBox::warning(this, "Error", "Failed to save settings.");
     }
+}
+
+void SettingsTab::onSwitchDatabaseButtonClicked()
+{
+    if (!m_settingsManager)
+    {
+        QMessageBox::warning(this, "Error", "Settings manager not available.");
+        return;
+    }
+
+    const QString currentPath = m_settingsManager->databasePath();
+    const QString defaultDir = currentPath.isEmpty()
+                                   ? QDir::homePath()
+                                   : QFileInfo(currentPath).absolutePath();
+    const QString selectedPath = QFileDialog::getSaveFileName(
+        this,
+        "Select or Create Database File",
+        defaultDir,
+        "SQLite Database (*.db);;All Files (*.*)",
+        nullptr,
+        QFileDialog::DontConfirmOverwrite);
+
+    if (selectedPath.isEmpty())
+    {
+        return;
+    }
+
+    const QString cleanSelectedPath = QDir::cleanPath(QFileInfo(selectedPath).absoluteFilePath());
+    const QString cleanCurrentPath = QDir::cleanPath(QFileInfo(currentPath).absoluteFilePath());
+#ifdef Q_OS_WIN
+    const bool isSameDatabase = cleanSelectedPath.compare(cleanCurrentPath, Qt::CaseInsensitive) == 0;
+#else
+    const bool isSameDatabase = cleanSelectedPath == cleanCurrentPath;
+#endif
+    if (isSameDatabase)
+    {
+        QMessageBox::information(this, "Switch Database", "The selected database is already in use.");
+        return;
+    }
+
+    const auto choice = QMessageBox::question(
+        this,
+        "Switch Database",
+        QString("Switch to database:\n%1\n\n"
+                "The application will restart to load the selected database. "
+                "Unsaved changes will be lost. Continue?").arg(cleanSelectedPath),
+        QMessageBox::Yes | QMessageBox::No,
+        QMessageBox::No);
+    if (choice != QMessageBox::Yes)
+    {
+        return;
+    }
+
+    const QString previousPath = currentPath;
+    m_settingsManager->setDatabasePath(cleanSelectedPath);
+    if (!m_settingsManager->saveSettings())
+    {
+        m_settingsManager->setDatabasePath(previousPath);
+        QMessageBox::warning(this, "Switch Database", "Failed to save the database path to settings.");
+        return;
+    }
+
+    if (!QProcess::startDetached(QCoreApplication::applicationFilePath(),
+                                 QCoreApplication::arguments().mid(1),
+                                 QCoreApplication::applicationDirPath()))
+    {
+        m_settingsManager->setDatabasePath(previousPath);
+        m_settingsManager->saveSettings();
+        QMessageBox::critical(this, "Switch Database",
+                              "Failed to restart the application. The previous database remains selected.");
+        return;
+    }
+
+    QCoreApplication::quit();
 }

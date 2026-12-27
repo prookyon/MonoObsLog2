@@ -26,6 +26,7 @@ public:
 
 private slots:
     void onSaveButtonClicked();
+    void onSwitchDatabaseButtonClicked();
 
 private:
     void loadSettingsToUI();
