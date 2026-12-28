@@ -1,0 +1,44 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 28, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "msvc-ninja-base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "vendor": {
+        "microsoft.com/VisualStudioSettings/CMake/1.0": {
+          "vsInstanceVersion": "17"
+        }
+      },
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+        "Qt6_DIR": "$env{QT_ROOT}/lib/cmake/Qt6",
+        "QWT_ROOT": "$env{QWT_ROOT}",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "debug-msvc",
+      "inherits": "msvc-ninja-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "release-msvc",
+      "inherits": "msvc-ninja-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "debug-msvc", "configurePreset": "debug-msvc" },
+    { "name": "release-msvc", "configurePreset": "release-msvc" }
+  ],
+  "testPresets": [
+    {
+      "name": "debug-msvc",
+      "configurePreset": "debug-msvc",
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}
