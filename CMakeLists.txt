@@ -24,8 +24,8 @@ include(FetchContent)
 set(BUILD_TESTING OFF CACHE BOOL "Disable dependency-provided tests" FORCE)
 FetchContent_Declare(
         supernovas
-        GIT_REPOSITORY https://github.com/Smithsonian/SuperNOVAS.git
-        GIT_TAG        v1.7.2
+        GIT_REPOSITORY https://github.com/Sigmyne/SuperNOVAS.git
+        GIT_TAG        v1.8.0
         EXCLUDE_FROM_ALL
 )
 FetchContent_MakeAvailable(supernovas)

@@ -6,7 +6,7 @@ It also saves northern and southern sample renderings as `sky-stats-test.png` an
 `sky-stats-south-test.png` in the test build directory.
 
 `AstroCalcTests` guards the SuperNOVAS integration in `AstroCalc` with golden values captured
-from SuperNOVAS 1.7.2. It pins transit, rise, set, azimuth and altitude for several observer
+from SuperNOVAS 1.8.0. It pins transit, rise, set, azimuth and altitude for several observer
 locations and targets, Moon illumination/RA/Dec around new, quarter and full moon in both
 hemispheres, and local-time-to-UTC handling. It also checks geometric invariants such as objects
 rising in the east, setting in the west, reaching their highest altitude at transit, and Moon
