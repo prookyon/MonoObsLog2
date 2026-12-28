@@ -82,6 +82,7 @@ private:
 
     Layout computeLayout() const;
     QPointF plotCenter(const Layout &layout) const;
+    double projectedRadiusNorm(double altitude) const;
     QPointF polarToScreen(double azimuth, double altitude, const Layout &layout) const;
     void clampPan();
     void updateCursor();

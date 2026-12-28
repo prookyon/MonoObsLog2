@@ -239,12 +239,24 @@ QPointF PolarChartWidget::plotCenter(const Layout &layout) const
     return layout.center + m_pan;
 }
 
+double PolarChartWidget::projectedRadiusNorm(const double altitude) const
+{
+    const double span = m_altitudeMax - m_altitudeMin;
+    if (span <= 0.0)
+    {
+        return 0.0;
+    }
+
+    const double zenithDistance = qBound(0.0, m_altitudeMax - altitude, span);
+    const double halfAngle = qDegreesToRadians(zenithDistance / 2.0);
+    const double maxHalfAngle = qDegreesToRadians(span / 2.0);
+    return std::tan(halfAngle) / std::tan(maxHalfAngle);
+}
+
 QPointF PolarChartWidget::polarToScreen(const double azimuth, const double altitude, const Layout &layout) const
 {
     const double theta = qDegreesToRadians(azimuth + m_azimuthOrigin);
-    const double span = m_altitudeMax - m_altitudeMin;
-    const double radiusNorm = span > 0.0 ? (m_altitudeMax - altitude) / span : 0.0;
-    const double distance = layout.radius * m_zoom * radiusNorm;
+    const double distance = layout.radius * m_zoom * projectedRadiusNorm(altitude);
 
     return layout.center + m_pan
            + QPointF(std::cos(theta) * distance, -std::sin(theta) * distance);
@@ -345,8 +357,7 @@ void PolarChartWidget::paintEvent(QPaintEvent *)
         painter.setPen(m_gridPen);
         for (const double altitude : m_altitudeLines)
         {
-            const double radiusNorm = (m_altitudeMax - altitude) / altitudeSpan;
-            const double circleRadius = radius * radiusNorm;
+            const double circleRadius = radius * projectedRadiusNorm(altitude);
             if (circleRadius > 0.5)
             {
                 painter.drawEllipse(center, circleRadius, circleRadius);
@@ -427,7 +438,7 @@ void PolarChartWidget::paintEvent(QPaintEvent *)
                 continue;
             }
 
-            const double radiusNorm = (m_altitudeMax - altitude) / altitudeSpan;
+            const double radiusNorm = projectedRadiusNorm(altitude);
             const double y = center.y() + radius * radiusNorm;
             const QRectF labelRect(center.x() - 44.0, y - metrics.height() / 2.0,
                                    40.0, metrics.height());
