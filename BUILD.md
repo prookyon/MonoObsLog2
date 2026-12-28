@@ -7,7 +7,6 @@ Some environment variables are needed, sample values:
 ```
 setx VCPKG_ROOT "C:\Users\some_user\.vcpkg-clion\vcpkg"
 setx QT_ROOT    "Q:\Qt\6.12.1\msvc2022_64"
-setx QWT_ROOT   "C:\source_files\qwt-6.3.0"
 ```
 
 # Dependencies
@@ -26,14 +25,6 @@ It's C package so need to wrap the include in `extern "C"`.
 
 ## OpenXLSX
 Used for Excel export. Download from Vcpkg.
-
-## Qwt
-Used for the polar plot (Qt6 internal one does not directly support custom text labels - and various recommended workarounds I just could not get working on a polar plot )
-~~Download from Vcpkg.~~
-
-Building qwt with vcpkg is pain. It pulls the whole Msys2 / Qt6 and rebuilds it. Plus builds just broke after latest MSVC update.
-So now I'm building it per Qwt Windows install instructions from source zip (using qmake / nmake) and just link to it in Cmake.
-Point CMake at that build with environment variable mentioned above.
 
 # Building deployment package
 Build the **Release** configuration and install it to the default `deploy` folder:

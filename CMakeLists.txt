@@ -37,8 +37,6 @@ set(CMAKE_AUTORCC ON)
 find_package(libzip CONFIG REQUIRED)
 find_package(OpenXLSX CONFIG REQUIRED)
 
-include("${CMAKE_CURRENT_LIST_DIR}/cmake/Qwt.cmake")
-
 
 set(PROJECT_SOURCES
     src/mainwindow.cpp
@@ -69,6 +67,7 @@ set(PROJECT_SOURCES
     src/astrocalc.cpp
     src/unitconversions.cpp
     src/widgets/polarchartwidget.cpp
+    src/widgets/barchartwidget.cpp
 )
 
 set(PROJECT_HEADERS
@@ -103,6 +102,7 @@ set(PROJECT_HEADERS
     include/unitconversions.h
     include/ER.h
     include/widgets/polarchartwidget.h
+    include/widgets/barchartwidget.h
 )
 
 set(PROJECT_UI
@@ -150,7 +150,6 @@ target_link_libraries(monoobslog_core
         libzip::zip
         supernovas::core
         OpenXLSX::OpenXLSX
-        Qwt::Qwt
 )
 
 qt_add_executable(${PROJECT_NAME}
@@ -214,7 +213,6 @@ if (WIN32)
     )
 
     # Adds necessary files to run program from build directory
-    # --force to overwrite Qt6 dll-s created as part of Qwt build process
     set(WINDEPLOYQT "${QT6_INSTALL_PREFIX}/bin/windeployqt.exe")
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
             COMMAND ${WINDEPLOYQT}

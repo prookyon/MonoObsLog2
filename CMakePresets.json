@@ -15,7 +15,6 @@
       "cacheVariables": {
         "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
         "Qt6_DIR": "$env{QT_ROOT}/lib/cmake/Qt6",
-        "QWT_ROOT": "$env{QWT_ROOT}",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
     },

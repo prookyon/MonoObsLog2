@@ -12,7 +12,7 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <widget class="QwtPlot" name="chartView" native="true">
+    <widget class="BarChartWidget" name="chartView" native="true">
      <property name="enabled">
       <bool>true</bool>
      </property>
@@ -28,9 +28,9 @@
  </widget>
  <customwidgets>
   <customwidget>
-   <class>QwtPlot</class>
+   <class>BarChartWidget</class>
    <extends>QWidget</extends>
-   <header>qwt_plot.h</header>
+   <header>widgets/barchartwidget.h</header>
   </customwidget>
  </customwidgets>
  <resources/>

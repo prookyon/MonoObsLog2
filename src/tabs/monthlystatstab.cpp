@@ -6,11 +6,6 @@
 #include <QMap>
 #include <QDate>
 #include <QMessageBox>
-#include <qwt_text.h>
-#include <qwt_plot_marker.h>
-#include <qwt_column_symbol.h>
-#include <qwt_scale_engine.h>
-#include <utility>
 
 MonthlyStatsTab::MonthlyStatsTab(DatabaseManager *dbManager, QWidget *parent)
     : QWidget(parent), ui(new Ui::MonthlyStatsTab), m_dbManager(dbManager)
@@ -37,7 +32,9 @@ void MonthlyStatsTab::refreshData()
 
 void MonthlyStatsTab::createChart()
 {
-    ui->chartView->detachItems();
+    ui->chartView->setTitle("Monthly Cumulative Exposure Time");
+    ui->chartView->setAxisTitles("Month", "Exposure Time (hours)");
+    ui->chartView->setBarColor(QColor(63, 148, 224));
 
     // Query database to get monthly exposure times
     QSqlQuery query(m_dbManager->database());
@@ -79,22 +76,18 @@ void MonthlyStatsTab::createChart()
 
     if (monthlyData.isEmpty())
     {
-        // No data to display - show empty chart
-        ui->chartView->setTitle("Monthly Cumulative Exposure Time");
+        ui->chartView->clear();
         return;
     }
 
     // Prepare categories (month labels) and values
     QStringList categories;
-    QVector<QPointF> data;
-    double maxHours = 0;
-    int index = 0;
+    QVector<double> values;
     for (auto it = monthlyData.constBegin(); it != monthlyData.constEnd(); ++it)
     {
         const QString& monthStr = it.key();
-        const double hours = it.value();
 
-        // Format month as "MMM YYYY" (e.g., "Jan 2024")
+        // Format month as "MM/yyyy" (e.g., "01/2024")
         QDate date = QDate::fromString(monthStr + "-01", "yyyy-MM-dd");
         if (date.isValid())
         {
@@ -105,86 +98,8 @@ void MonthlyStatsTab::createChart()
             categories << monthStr;
         }
 
-        data << QPointF(index++, hours);
-        if (hours > maxHours)
-            maxHours = hours;
+        values << it.value();
     }
 
-    // Create bar chart
-    const auto barChart = new QwtPlotBarChart();
-    barChart->setSamples(data);
-    const auto symbol = new QwtColumnSymbol(QwtColumnSymbol::Box);
-    symbol->setPalette(QColor(63, 148, 224));
-    symbol->setFrameStyle(QwtColumnSymbol::Plain);
-    symbol->setLineWidth(0);
-    barChart->setSymbol(symbol);
-    barChart->attach(ui->chartView);
-
-    // Add value labels on top of each bar
-    for (auto i : data) {
-        double x = i.x();
-        double y = i.y();
-        QString labelText = QString::number(y, 'f', 1);
-        const auto marker = new QwtPlotMarker();
-        marker->setLabel(labelText);
-        marker->setLabelAlignment(Qt::AlignCenter);
-        marker->setValue(x, y + 0.03 * maxHours);
-        marker->attach(ui->chartView);
-    }
-
-    // Custom scale draw for X axis labels
-    class MonthScaleDraw : public QwtScaleDraw {
-    public:
-        explicit MonthScaleDraw(QStringList labels) : m_labels(std::move(labels)) {
-        }
-
-        QwtText label(const double v) const override {
-            int i = qRound(v);
-            if (i >= 0 && i < m_labels.size())
-                return m_labels[i];
-            return {};
-        }
-
-    private:
-        QStringList m_labels;
-    };
-
-    // Custom Scale Engine for sensible label steps
-    class MyScaleEngine : public QwtLinearScaleEngine {
-      public:
-        void autoScale(int maxNumSteps, double &x1, double &x2, double &stepSize) const override {
-            if (x2 < 24)
-                stepSize = 1.0;
-            else if (x2 < 48)
-                stepSize = 3.0;
-            else
-                stepSize = 6.0;
-        }
-    };
-
-    const auto scaleDraw = new MonthScaleDraw(categories);
-    scaleDraw->enableComponent( QwtScaleDraw::Backbone, false );
-    //scaleDraw->enableComponent( QwtScaleDraw::Ticks, false );
-    ui->chartView->setAxisMaxMinor(QwtPlot::xBottom, 0);
-    ui->chartView->setAxisMaxMinor(QwtPlot::yLeft, 0);
-    ui->chartView->setAxisScaleDraw(QwtPlot::xBottom, scaleDraw);
-    ui->chartView->setAxisTitle(QwtPlot::xBottom, "Month");
-    ui->chartView->setAxisTitle(QwtPlot::yLeft, "Exposure Time (hours)");
-    ui->chartView->canvas()->setContentsMargins(0,0,0,0);
-    const auto scaleEngine = new MyScaleEngine();
-    scaleEngine->setAttribute(QwtScaleEngine::Floating);
-    ui->chartView->setAxisScaleEngine(QwtPlot::xBottom,scaleEngine);
-
-    // Set Y axis range with some padding
-    ui->chartView->setAxisScale(QwtPlot::yLeft, 0, maxHours * 1.05);
-
-    ui->chartView->setTitle("Monthly Cumulative Exposure Time");
-
-    // Set margins
-    ui->chartView->setContentsMargins(0, 0, 20, 0);
-    ui->verticalLayout->setContentsMargins(0, 0, 0, 0);
-
-    ui->chartView->canvas()->setCursor(QCursor(Qt::ArrowCursor));
-
-    ui->chartView->replot();
+    ui->chartView->setData(categories, values);
 }
