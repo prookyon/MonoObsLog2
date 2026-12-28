@@ -3,11 +3,6 @@
 
 #include <QWidget>
 #include <QLineEdit>
-#include <qwt_polar_plot.h>
-#include <qwt_polar_marker.h>
-#include <qwt_polar_panner.h>
-#include <qwt_polar_magnifier.h>
-#include <qwt_polar_curve.h>
 
 QT_BEGIN_NAMESPACE
 namespace Ui
@@ -56,8 +51,6 @@ private:
     SimbadQuery *m_simbadQuery;
     QLineEdit *m_dialogRaEdit;
     QLineEdit *m_dialogDecEdit;
-    QwtPolarPanner* m_panner{};
-    QwtPolarMagnifier* m_zoomer{};
     QVector<ConstellationLine> m_constellations;
 };
 

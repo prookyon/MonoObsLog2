@@ -68,6 +68,7 @@ set(PROJECT_SOURCES
     src/tabs/abouttab.cpp
     src/astrocalc.cpp
     src/unitconversions.cpp
+    src/widgets/polarchartwidget.cpp
 )
 
 set(PROJECT_HEADERS
@@ -101,6 +102,7 @@ set(PROJECT_HEADERS
     include/astrocalc.h
     include/unitconversions.h
     include/ER.h
+    include/widgets/polarchartwidget.h
 )
 
 set(PROJECT_UI

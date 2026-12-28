@@ -6,6 +6,7 @@
 #include "numerictablewidgetitem.h"
 #include "astrocalc.h"
 #include "settingsmanager.h"
+#include "widgets/polarchartwidget.h"
 #include <QDebug>
 #include <QMessageBox>
 #include <QDialog>
@@ -16,17 +17,6 @@
 #include <QTableWidgetItem>
 #include <QPushButton>
 #include <QPointer>
-#include <qwt_polar_grid.h>
-#include <qwt_polar_marker.h>
-#include <qwt_polar_curve.h>
-#include <qwt_point_polar.h>
-#include <qwt_series_data.h>
-#include <qwt_text.h>
-#include <qwt_symbol.h>
-#include <qwt_polar_panner.h>
-#include <qwt_polar_magnifier.h>
-#include <qwt_scale_div.h>
-#include <qwt_polar_canvas.h>
 
 ObjectsTab::ObjectsTab(DatabaseManager *dbManager, SettingsManager *settingsManager, QWidget *parent)
     : QWidget(parent), ui(new Ui::ObjectsTab), m_dbManager(dbManager), m_settingsManager(settingsManager), m_repository(nullptr), m_simbadQuery(nullptr), m_dialogRaEdit(nullptr), m_dialogDecEdit(nullptr)
@@ -55,40 +45,17 @@ void ObjectsTab::initialize()
     //Comments is already set to stretch
 
     // Initialize polar plot
-    ui->polarPlot->setPlotBackground(QColor(0,66,124,255));
-
-    // Configure axes
-    ui->polarPlot->setScale(QwtPolar::Azimuth, 0.0, 360.0, 30.0);
-    ui->polarPlot->setScale(QwtPolar::Radius, 90.0, 0.0, 30.0);
-
-    // Add grid
-    auto *grid = new QwtPolarGrid();
-    grid->setPen( QPen( Qt::white ) );
-    grid->setAxisPen(QwtPolar::AxisAzimuth, QPen(Qt::black));
-    grid->showAxis( QwtPolar::AxisAzimuth, true );
-    grid->showAxis( QwtPolar::AxisLeft, false );
-    grid->showAxis( QwtPolar::AxisRight, false );
-    grid->showAxis( QwtPolar::AxisTop, false );
-    grid->showAxis( QwtPolar::AxisBottom, true );
-    grid->setGridAttribute(QwtPolarGrid::AutoScaling, false);
-    grid->showMinorGrid(QwtPolar::Radius, false);
-    grid->attach(ui->polarPlot);
+    ui->polarPlot->setPlotBackgroundColor(QColor(0, 66, 124, 255));
+    ui->polarPlot->setAzimuthStep(30.0);
+    ui->polarPlot->setAltitudeStep(30.0);
+    ui->polarPlot->setAltitudeRange(0.0, 90.0);
 
     // Set azimuth origin to North (top) and direction clockwise
     if (m_settingsManager->latitude() > 0.0) {
-        ui->polarPlot->setAzimuthOrigin(90.0*M_PI/180.0);
+        ui->polarPlot->setAzimuthOrigin(90.0);
     } else {
-        ui->polarPlot->setAzimuthOrigin(-90.0*M_PI/180.0);
+        ui->polarPlot->setAzimuthOrigin(-90.0);
     }
-    ui->polarPlot->setScaleMaxMinor(QwtPolar::Azimuth, 0);
-    ui->polarPlot->setScaleMaxMinor(QwtPolar::Radius, 0);
-
-    m_panner = new QwtPolarPanner( ui->polarPlot->canvas() );
-    m_panner->setEnabled( true );
-    ui->polarPlot->canvas()->setCursor(QCursor(Qt::SizeAllCursor));
-
-    m_zoomer = new QwtPolarMagnifier( ui->polarPlot->canvas() );
-    m_zoomer->setEnabled( true );
 
     LoadConstellations();
 
@@ -117,8 +84,10 @@ void ObjectsTab::populateTable()
     QVector<ObjectData> objects = objectsResult.value();
 
     // Clear existing markers and curves from polar plot
-    ui->polarPlot->detachItems(QwtPolarItem::Rtti_PolarMarker);
-    ui->polarPlot->detachItems(QwtPolarItem::Rtti_PolarCurve);
+    ui->polarPlot->clearMarkers();
+    ui->polarPlot->clearConstellationLines();
+
+    QVector<PolarChartWidget::Marker> markers;
 
     double lat = m_settingsManager->latitude();
     double lon = m_settingsManager->longitude();
@@ -158,26 +127,11 @@ void ObjectsTab::populateTable()
             // Add marker to polar plot if altitude is positive (object is above horizon)
             if (info.altitude > 0)
             {
-                auto marker = new QwtPolarMarker();
-                
-                // Set position: azimuth (angular) and altitude
-                QwtPointPolar position(info.azimuth, info.altitude);
-                marker->setPosition(position);
-                
-                // Set label with object name
-                QwtText label(obj.name);
-                label.setColor(Qt::white);
-                label.setBackgroundBrush(QBrush(QColor(0, 0, 0, 128))); // Semi-transparent black background
-                marker->setLabel(label);
-                marker->setLabelAlignment(Qt::AlignTop | Qt::AlignHCenter);
-                
-                // Set marker symbol
-                marker->setSymbol(new QwtSymbol(QwtSymbol::Ellipse,
-                                               QBrush(Qt::yellow),
-                                               QPen(Qt::white),
-                                               QSize(4, 4)));
-                
-                marker->attach(ui->polarPlot);
+                PolarChartWidget::Marker marker;
+                marker.azimuth = info.azimuth;
+                marker.altitude = info.altitude;
+                marker.label = obj.name;
+                markers.append(marker);
             }
         }
         else
@@ -198,7 +152,8 @@ void ObjectsTab::populateTable()
     ui->objectsTable->resizeColumnsToContents();
 
     // Draw constellation lines
-    QwtPolarCurve *curve = nullptr;
+    QVector<PolarChartWidget::ConstellationLine> constellationLines;
+    constellationLines.reserve(m_constellations.size());
 
     for (const ConstellationLine &line : m_constellations) {
         auto first = AstroCalc::getObjectInfo(now, lat, lon, line.ra1/15.0, line.dec1);
@@ -208,22 +163,19 @@ void ObjectsTab::populateTable()
         if (first.altitude < 0 && second.altitude < 0)
             continue;
 
-        curve = new QwtPolarCurve();
-        curve->setPen(QPen(Qt::cyan, 1));
-        curve->setSymbol( new QwtSymbol( QwtSymbol::Ellipse,
-                QBrush( QColor(220,220,220,255)), QPen(  QColor(220,220,220,255) ), QSize( 2, 2 ) ) );
-        QVector<QwtPointPolar> points;
-
-        // Add points to current curve (clamp altitude to 0 if below horizon)
-        points.append(QwtPointPolar(first.azimuth, qMax(0.0, first.altitude)));
-        points.append(QwtPointPolar(second.azimuth, qMax(0.0, second.altitude)));
-        curve->setData(new QwtArraySeriesData(points));
-        curve->attach(ui->polarPlot);
+        // Clamp altitude to 0 if below horizon
+        PolarChartWidget::ConstellationLine chartLine;
+        chartLine.azimuth1 = first.azimuth;
+        chartLine.altitude1 = qMax(0.0, first.altitude);
+        chartLine.azimuth2 = second.azimuth;
+        chartLine.altitude2 = qMax(0.0, second.altitude);
+        constellationLines.append(chartLine);
     }
 
+    ui->polarPlot->setMarkers(markers);
+    ui->polarPlot->setConstellationLines(constellationLines);
     ui->objectsTable->setSortingEnabled(true);
-    ui->polarPlot->setTitle(now.toString(  Qt::ISODate));
-    ui->polarPlot->replot();
+    ui->polarPlot->setTitle(now.toString(Qt::ISODate));
 }
 
 bool ObjectsTab::showObjectDialog(const QString &title, QString &name, QString &ra, QString &dec, QString &comments)
