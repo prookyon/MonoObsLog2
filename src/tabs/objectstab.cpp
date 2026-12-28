@@ -122,6 +122,7 @@ void ObjectsTab::populateTable()
 
     double lat = m_settingsManager->latitude();
     double lon = m_settingsManager->longitude();
+    const QDateTime now = QDateTime::currentDateTime();
     int row = 0;
     for (const ObjectData &obj : objects)
     {
@@ -147,7 +148,7 @@ void ObjectsTab::populateTable()
         // Get object info for transit time and position
         if (!obj.ra.isNull() && !obj.dec.isNull())
         {
-            ObjectInfo info = AstroCalc::getObjectInfo(lat, lon, obj.ra.toDouble(), obj.dec.toDouble());
+            ObjectInfo info = AstroCalc::getObjectInfo(now, lat, lon, obj.ra.toDouble(), obj.dec.toDouble());
             
             // Transit time column
             auto transitItem = new QTableWidgetItem(info.transitTime.toLocalTime().toString("hh:mm"));
@@ -200,8 +201,8 @@ void ObjectsTab::populateTable()
     QwtPolarCurve *curve = nullptr;
 
     for (const ConstellationLine &line : m_constellations) {
-        auto first = AstroCalc::getObjectInfo(lat, lon, line.ra1/15.0, line.dec1);
-        auto second = AstroCalc::getObjectInfo(lat, lon, line.ra2/15.0, line.dec2);
+        auto first = AstroCalc::getObjectInfo(now, lat, lon, line.ra1/15.0, line.dec1);
+        auto second = AstroCalc::getObjectInfo(now, lat, lon, line.ra2/15.0, line.dec2);
 
         // Skip if both points are below horizon
         if (first.altitude < 0 && second.altitude < 0)
@@ -221,7 +222,7 @@ void ObjectsTab::populateTable()
     }
 
     ui->objectsTable->setSortingEnabled(true);
-    ui->polarPlot->setTitle(QDateTime::currentDateTime().toString(  Qt::ISODate));
+    ui->polarPlot->setTitle(now.toString(  Qt::ISODate));
     ui->polarPlot->replot();
 }
 

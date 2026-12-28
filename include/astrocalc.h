@@ -22,7 +22,7 @@ struct ObjectInfo
 class AstroCalc
 {
 public:
-    static ObjectInfo getObjectInfo(double lat, double lon, double raHours, double decDegrees);
+    static ObjectInfo getObjectInfo(const QDateTime &time, double lat, double lon, double raHours, double decDegrees);
     static void moonInfoForDate(const QDateTime &time, double lat, double lon, double *illumination, double *ra, double *dec);
 };
 

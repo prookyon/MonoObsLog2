@@ -5,8 +5,10 @@ extern "C"
 }
 #include <cmath>
 
-ObjectInfo AstroCalc::getObjectInfo(double lat, double lon, double raHours, double decDegrees)
+ObjectInfo AstroCalc::getObjectInfo(const QDateTime &time, double lat, double lon, double raHours, double decDegrees)
 {
+    QDateTime utc = time.toUTC();
+    double jd = julian_date(static_cast<short>(utc.date().year()), static_cast<short>(utc.date().month()), static_cast<short>(utc.date().day()), utc.time().hour() + utc.time().minute() / 60.0 + utc.time().second() / 3600.0);
 
     cat_entry cat; // Structure to contain information on sidereal source
     novas_init_cat_entry(&cat, nullptr, raHours, decDegrees);
@@ -22,8 +24,8 @@ ObjectInfo AstroCalc::getObjectInfo(double lat, double lon, double raHours, doub
     int leap_seconds = 37;   // [s] UTC - TAI time difference
     double dut1 = 0.042;     // [s] UT1 - UTC time difference
     novas_timespec obs_time; // Structure that will define astrometric time
-    // Set the time of observation to the precise UTC-based UNIX time
-    novas_set_current_time(leap_seconds, dut1, &obs_time);
+    // Set the time of observation to the given UTC time
+    novas_set_time(NOVAS_UTC, jd, leap_seconds, dut1, &obs_time);
 
     novas_frame obs_frame; // Structure that will define the observing frame
     double xp = 0;         // [mas] Earth polar offset x, e.g. from IERS Bulletin A.
