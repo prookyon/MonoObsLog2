@@ -4,7 +4,7 @@ if (POLICY CMP0207)
     cmake_policy(SET CMP0207 NEW)
 endif ()
 
-project(MonoObsLog VERSION 1.2.0 LANGUAGES CXX)
+project(MonoObsLog VERSION 1.3.0 LANGUAGES CXX)
 
 option(MONOOBSLOG_BUILD_TESTS "Build tests" ON)
 
@@ -22,13 +22,6 @@ include(FetchContent)
 # Dependency tests are not part of this project; tests are controlled by
 # MONOOBSLOG_BUILD_TESTS after the application targets are defined.
 set(BUILD_TESTING OFF CACHE BOOL "Disable dependency-provided tests" FORCE)
-FetchContent_Declare(
-        supernovas
-        GIT_REPOSITORY https://github.com/Sigmyne/SuperNOVAS.git
-        GIT_TAG        v1.8.0
-        EXCLUDE_FROM_ALL
-)
-FetchContent_MakeAvailable(supernovas)
 
 find_package(Qt6 REQUIRED COMPONENTS Core Widgets Sql Network)
 qt_standard_project_setup()
@@ -36,6 +29,7 @@ set(CMAKE_AUTORCC ON)
 
 find_package(libzip CONFIG REQUIRED)
 find_package(OpenXLSX CONFIG REQUIRED)
+find_package(supernovas CONFIG REQUIRED)
 
 
 set(PROJECT_SOURCES

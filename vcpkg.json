@@ -10,6 +10,9 @@
   }, {
     "name" : "curl",
     "version>=" : "8.20.0#1"
+  }, {
+    "name" : "supernovas",
+    "version>=" : "1.8.0"
   } ],
   "builtin-baseline" : "61a1513d1523eabae8ebbd11836241719004d60e"
 }
